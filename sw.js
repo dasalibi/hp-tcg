@@ -2,7 +2,7 @@
    Magische Belohnungen – Service Worker
    Cached animierte Porträt-Videos für sofortige Wiedergabe
    ============================================================ */
-const CACHE_NAME = 'hp-tcg-v119';
+const CACHE_NAME = 'hp-tcg-v120';
 const BASE = '.';
 
 const PRECACHE_URLS = [
@@ -157,10 +157,25 @@ const PRECACHE_URLS = [
 
   `${BASE}/advent/lantern3d/sprite/lampion_5_lit.png`,
   `${BASE}/album/muff-nische.jpg`,
+    `${BASE}/muff/karte-tuerkis.jpg`,
+  `${BASE}/muff/karte-rose.jpg`,
+  `${BASE}/muff/karte-gelb.jpg`,
   `${BASE}/anim/muff-idle.webp`,
   `${BASE}/anim/muff-freude.webp`,
   `${BASE}/anim/muff-erscheinen.webp`,
-  `${BASE}/anim/muff-schlafen.webp`
+  `${BASE}/anim/muff-schlafen.webp`,
+  `${BASE}/anim/muff-idle-tuerkis.webp`,
+  `${BASE}/anim/muff-freude-tuerkis.webp`,
+  `${BASE}/anim/muff-schlafen-tuerkis.webp`,
+  `${BASE}/anim/muff-erscheinen-tuerkis.webp`,
+  `${BASE}/anim/muff-idle-rose.webp`,
+  `${BASE}/anim/muff-freude-rose.webp`,
+  `${BASE}/anim/muff-schlafen-rose.webp`,
+  `${BASE}/anim/muff-erscheinen-rose.webp`,
+  `${BASE}/anim/muff-idle-gelb.webp`,
+  `${BASE}/anim/muff-freude-gelb.webp`,
+  `${BASE}/anim/muff-schlafen-gelb.webp`,
+  `${BASE}/anim/muff-erscheinen-gelb.webp`
 ];
 
 // Install: Pre-Cache alle wichtigen Dateien

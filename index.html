@@ -2650,7 +2650,7 @@ body{
 .muff-buehne{position:relative;flex:1;min-height:190px}
 .muff-bild{position:absolute;left:63%;transform:translateX(-50%);bottom:22px;width:33%;max-width:330px;cursor:pointer;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55))}
 .muff-kontakt{position:absolute;left:63%;transform:translateX(-50%);bottom:18px;width:30%;height:22px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.78),rgba(0,0,0,0) 72%)}
-.muff-blase{position:absolute;left:56%;top:0px;transform:translateX(-50%) scale(.9);opacity:0;transition:opacity .22s ease,transform .22s ease;padding:8px 13px;font-size:12.5px;color:#3a2818;background:linear-gradient(160deg,#fffaf0,#f1e2c2);border:1px solid rgba(197,165,90,.85);border-radius:14px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.45);pointer-events:none}
+.muff-blase{position:absolute;left:56%;top:10px;transform:translateX(-50%) scale(.9);opacity:0;transition:opacity .22s ease,transform .22s ease;padding:8px 13px;font-size:12.5px;color:#3a2818;background:linear-gradient(160deg,#fffaf0,#f1e2c2);border:1px solid rgba(197,165,90,.85);border-radius:14px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.45);pointer-events:none}
 .muff-blase.an{opacity:1;transform:translateX(-50%) scale(1)}
 .muff-anzeigen{padding:10px 13px;border-radius:14px;background:rgba(18,11,5,.66);border:1px solid rgba(197,165,90,.34)}
 .muff-anzeige+.muff-anzeige{margin-top:8px}
@@ -3099,6 +3099,17 @@ body{
     0% { box-shadow: 0 0 0 2px rgba(255,214,150,.95), 0 0 34px 12px rgba(255,200,120,.75); }
     100% { box-shadow: 0 0 0 2px rgba(255,214,150,.75), 0 0 22px 4px rgba(255,190,110,.35); }
   }
+/* Farbwahl beim Freischalten */
+.muff-waehlen{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(10,6,3,.78);padding:18px}
+.muff-waehlen.an{display:flex}
+.muff-waehlen-box{width:100%;max-width:330px;padding:20px 18px;border-radius:18px;background:linear-gradient(180deg,#241708,#170f07);border:1px solid rgba(197,165,90,.55);box-shadow:0 18px 40px rgba(0,0,0,.6);text-align:center}
+.muff-waehlen-titel{font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#f0dca0}
+.muff-waehlen-hinweis{font-size:11px;color:rgba(243,234,217,.62);margin-top:5px;line-height:1.45}
+.muff-swatches{display:flex;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.muff-swatch{width:58px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:none;border:none;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.muff-swatch i{display:block;width:44px;height:44px;border-radius:50%;border:2px solid rgba(197,165,90,.45);box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.45)}
+.muff-swatch span{font-size:9.5px;color:rgba(243,234,217,.75);line-height:1.2}
+.muff-swatch.aktiv i{border-color:#e8cd8a;box-shadow:0 0 0 3px rgba(232,205,138,.28),0 4px 10px rgba(0,0,0,.45)}
 </style>
 
 <div class="screen advent-screen" id="screen-advent">
@@ -3177,6 +3188,13 @@ body{
         <div class="muff-knoepfe">
           <button class="muff-knopf gold" id="muffStreichelBtn" onclick="muffStreicheln()">Streicheln</button>
           <button class="muff-knopf leise" onclick="muffFuettern()">Futter geben</button>
+        </div>
+      </div>
+      <div class="muff-waehlen" id="muffWaehlen">
+        <div class="muff-waehlen-box">
+          <div class="muff-waehlen-titel">Wähle seine Farbe</div>
+          <div class="muff-waehlen-hinweis">Er entscheidet sich einmal — und bleibt dann so. Auch seine Karte bekommt diese Farbe.</div>
+          <div class="muff-swatches" id="muffSwatches"></div>
         </div>
       </div>
     </div>
@@ -9099,6 +9117,11 @@ function getCardById(id) {
     const reward = Object.values(REWARD_CARDS).find(cr => cr.id === id);
     if (reward) c = reward;
   }
+  // Der Knuddelmuff zeigt das Bild seiner gewählten Farbe
+  if (c && c.id === 'hp-217' && typeof muffFarbeAktiv === 'function') {
+    const f = muffFarbeAktiv();
+    if (f && f !== 'creme') return Object.assign({}, c, { image: 'muff/karte-' + f + '.jpg' });
+  }
   return c;
 }
 
@@ -9789,7 +9812,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v119';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v120';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -10060,10 +10083,23 @@ const MUFF_ID = 'hp-217';
 const MUFF_SATT_PRO_H = 3.5;   // Punkte pro Stunde (nur Optik)
 const MUFF_ZUFR_PRO_H = 1.5;
 const MUFF_ZUTATEN = ['hp-zut-001','hp-zut-002','hp-zut-003','hp-zut-004','hp-zut-005','hp-zut-006'];
-const MUFF_BILD_IDLE = 'anim/muff-idle.webp';
-const MUFF_BILD_FREUDE = 'anim/muff-freude.webp';
-const MUFF_BILD_ERSCHEINEN = 'anim/muff-erscheinen.webp';
-const MUFF_BILD_SCHLAF = 'anim/muff-schlafen.webp';
+// Farbwelten: 'creme' ist der Standardsatz ohne Suffix, die anderen liegen als -<farbe>.webp
+const MUFF_FARBEN = [
+  { id: 'creme',   name: 'Creme-Karamell', punkt: '#e8cf9a' },
+  { id: 'tuerkis', name: 'Türkis',         punkt: '#8ed6d8' },
+  { id: 'rose',    name: 'Rosé',           punkt: '#eeb0a4' },
+  { id: 'gelb',    name: 'Gelb',           punkt: '#f0d478' }
+];
+function muffFarbeAktiv() {
+  const prof = currentProfile ? getProfile(currentProfile) : null;
+  return (prof && prof.muff && prof.muff.farbe) || '';
+}
+function muffPfad(typ, farbe) {
+  const stamm = { idle: 'muff-idle', freude: 'muff-freude',
+                  erscheinen: 'muff-erscheinen', schlafen: 'muff-schlafen' }[typ] || 'muff-idle';
+  const f = farbe || muffFarbeAktiv();
+  return 'anim/' + stamm + (f && f !== 'creme' ? '-' + f : '') + '.webp';
+}
 let muffBildTimer = null, muffBlaseTimer = null, muffGrussTimer = null, muffSchlaeft = false;
 
 function muffHat(prof) {
@@ -10103,7 +10139,7 @@ function muffBild(datei, ms) {
   img.src = datei;
   muffBildTimer = setTimeout(function () {
     const i2 = document.getElementById('muffBild');
-    if (i2) i2.src = MUFF_BILD_IDLE;
+    if (i2) i2.src = muffPfad('idle');
   }, ms || 3400);
 }
 
@@ -10157,6 +10193,41 @@ function renderMuff() {
   muffFutterZeichnen(prof, m);
 }
 
+
+function muffSwatchesZeichnen() {
+  const box = document.getElementById('muffSwatches');
+  if (!box) return;
+  const aktiv = muffFarbeAktiv();
+  box.innerHTML = MUFF_FARBEN.map(function (f) {
+    return '<button class="muff-swatch' + (aktiv === f.id ? ' aktiv' : '') + '" onclick="muffFarbeWaehlen(\'' + f.id + '\')">' +
+             '<i style="background:' + f.punkt + '"></i><span>' + f.name + '</span></button>';
+  }).join('');
+}
+
+function muffWahlZeigen() {
+  const img = document.getElementById('muffBild');
+  if (img) img.src = muffPfad('idle', 'creme');
+  muffSwatchesZeichnen();
+  const box = document.getElementById('muffWaehlen');
+  if (box) box.classList.add('an');
+}
+
+// Einmalige Wahl: danach ist die Farbe gesetzt (auch die Karte wechselt mit)
+function muffFarbeWaehlen(id) {
+  const prof = currentProfile ? getProfile(currentProfile) : null;
+  if (!muffHat(prof)) return;
+  const m = muffVon(prof);
+  if (m.farbe) return;
+  m.farbe = id;
+  save();
+  const box = document.getElementById('muffWaehlen');
+  if (box) box.classList.remove('an');
+  const img = document.getElementById('muffBild');
+  if (img) img.src = muffPfad('idle', id);
+  muffSage('So siehst du mich am liebsten.', 2800);
+  muffSwatchesZeichnen();
+}
+
 function startMuff() {
   const prof = currentProfile ? getProfile(currentProfile) : null;
   if (!muffHat(prof)) return;
@@ -10164,21 +10235,23 @@ function startMuff() {
   renderMuff();
   const img = document.getElementById('muffBild');
   if (!img) return;
+  // Noch keine Farbe gewählt -> Auswahl zeigen (einmalig)
+  if (!m.farbe) { muffWahlZeigen(); return; }
   // Beim allerersten Betreten plumpst er herein (einmal pro Sitzung)
   let schon = false;
   try { schon = sessionStorage.getItem('muffErschienen') === '1'; } catch (e) {}
-  if (muffSchlaeft) { img.src = MUFF_BILD_SCHLAF; muffKnopfText(); return; }
+  if (muffSchlaeft) { img.src = muffPfad('schlafen'); muffKnopfText(); return; }
   if (!schon) {
     try { sessionStorage.setItem('muffErschienen', '1'); } catch (e) {}
-    img.src = MUFF_BILD_ERSCHEINEN;
+    img.src = muffPfad('erscheinen');
     clearTimeout(muffBildTimer);
     muffBildTimer = setTimeout(function () {
       const i2 = document.getElementById('muffBild');
-      if (i2) i2.src = MUFF_BILD_IDLE;
+      if (i2) i2.src = muffPfad('idle');
     }, 3000);
     muffGrussTimer = setTimeout(function () { muffSage('Da bist du ja!', 2400); }, 2600);
   } else {
-    img.src = MUFF_BILD_IDLE;
+    img.src = muffPfad('idle');
   }
   if (currentScreen !== 'muff') navigateTo('muff');
 }
@@ -10187,14 +10260,14 @@ function muffEinschlafen() {
   muffSchlaeft = true;
   clearTimeout(muffBildTimer);
   const img = document.getElementById('muffBild');
-  if (img) img.src = MUFF_BILD_SCHLAF;
+  if (img) img.src = muffPfad('schlafen');
   muffSage('zzz …', 3200);
   muffKnopfText();
 }
 
 function muffAufwachen() {
   muffSchlaeft = false;
-  muffBild(MUFF_BILD_IDLE, 1);
+  muffBild(muffPfad('idle'), 1);
   muffSage('Er blinzelt dich an.', 2000);
   muffKnopfText();
 }
@@ -10217,7 +10290,7 @@ function muffStreicheln() {
   m.ts = Date.now();
   save();
   muffLabels(m);
-  muffBild(MUFF_BILD_FREUDE, 3600);
+  muffBild(muffPfad('freude'), 3600);
   const saetze = ['schnurr …', 'Er lehnt sich an deine Hand.', 'Seine Ohren zucken vor Freude.'];
   muffSage(saetze[Math.floor(Math.random() * saetze.length)], 2200);
 }
@@ -10234,7 +10307,7 @@ function muffFuettern() {
   save();
   muffLabels(m);
   muffFutterZeichnen(prof, m);
-  muffBild(MUFF_BILD_FREUDE, 2600);
+  muffBild(muffPfad('freude'), 2600);
   muffSage('mampf …', 2000);
 }
 
@@ -10269,7 +10342,7 @@ function muffZutat(id) {
 
   muffLabels(m);
   muffFutterZeichnen(prof, m);
-  muffBild(MUFF_BILD_FREUDE, 3400);
+  muffBild(muffPfad('freude'), 3400);
   muffSage('Er hat etwas für dich gefunden!', 2400);
   setTimeout(function () {
     showCardReveal([Object.assign({}, karte, { isNew: isNew })], function () { navigateTo('muff'); });
