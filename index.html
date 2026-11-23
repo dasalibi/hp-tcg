@@ -3110,6 +3110,17 @@ body{
 .muff-swatch i{display:block;width:44px;height:44px;border-radius:50%;border:2px solid rgba(197,165,90,.45);box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.45)}
 .muff-swatch span{font-size:9.5px;color:rgba(243,234,217,.75);line-height:1.2}
 .muff-swatch.aktiv i{border-color:#e8cd8a;box-shadow:0 0 0 3px rgba(232,205,138,.28),0 4px 10px rgba(0,0,0,.45)}
+
+/* Knuddelmuff-Auftritt über der App (Paket B: Erfolge + Tagesgruss) */
+.muff-geist{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom, 0px) + 78px);width:118px;z-index:95;
+  opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.muff-geist.an{opacity:1;transform:translateY(0)}
+.muff-geist img{width:100%;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.muff-geist-blase{position:absolute;right:104px;bottom:54px;width:152px;padding:8px 12px;font-size:11.5px;line-height:1.35;
+  color:#3a2818;background:linear-gradient(160deg,#fffaf0,#f1e2c2);border:1px solid rgba(197,165,90,.85);
+  border-radius:14px 14px 4px 14px;box-shadow:0 6px 16px rgba(0,0,0,.4);
+  opacity:0;transform:scale(.92);transition:opacity .25s ease,transform .25s ease}
+.muff-geist-blase.an{opacity:1;transform:scale(1)}
 </style>
 
 <div class="screen advent-screen" id="screen-advent">
@@ -3635,6 +3646,12 @@ body{
     <span>Lade die neuesten Karten und Funktionen.</span>
   </div>
   <button class="ub-btn" onclick="applyUpdate()">Jetzt laden</button>
+</div>
+
+<!-- Knuddelmuff erscheint hier bei Ereignissen -->
+<div class="muff-geist" id="muffGeist">
+  <div class="muff-geist-blase" id="muffGeistBlase"></div>
+  <img id="muffGeistBild" src="anim/muff-idle.webp" alt="">
 </div>
 
 <!-- ==================== BOTTOM NAV ==================== -->
@@ -5205,6 +5222,7 @@ function navigateTo(screen) {
     document.getElementById('screen-dashboard').classList.add('active');
     renderSicher(renderDashboard, 'dashboard');
     renderSicher(renderAdventEntry, 'advent-entry');
+    setTimeout(function () { try { muffTagesgruss(getProfile(currentProfile)); } catch (e) {} }, 900);
   } else if (screen === 'packs') {
     document.getElementById('screen-packs').classList.add('active');
     document.getElementById('screen-packs').style.display = '';
@@ -5247,6 +5265,8 @@ function navigateTo(screen) {
   document.getElementById('bottomNav').style.display =
     (!currentProfile || screen === 'welcome') ? 'none' : 'flex';
   try { muffNavUpdate(); } catch (e) {}
+  try { if (MUFF_GEIST_SCREENS.indexOf(screen) < 0) muffGeistAus(); } catch (e) {}
+  try { if (muffWartet) muffAuftritt(muffWartet); } catch (e) {}
 }
 
 // ===================== PORTRÄTGALERIE: SCHULLEITERWAND =====================
@@ -6939,9 +6959,15 @@ function completeTask(label) {
     if (bonusCard) revealCards.push({ ...bonusCard, isNew: prof.cards[bonusCard.id] === 1 });
     if (sonderFertigKarte) revealCards.push({ ...sonderFertigKarte, isNew: prof.cards[sonderFertigKarte.id] === 1 });
     if (revealCards.length > 0) {
-      setTimeout(() => showCardReveal(revealCards, () => { renderDashboard(); }), 300);
+      setTimeout(() => showCardReveal(revealCards, () => {
+        renderDashboard();
+        if (revealCards.some(c => c.isNew)) muffAuftritt('karte');
+      }), 300);
     }
     queueAchievementPopups(freshAch);
+    // Knuddelmuff reagiert auf den Erfolg (erscheint nach dem Erfolgsbanner)
+    if (freshAch && freshAch.length > 0) muffAuftritt('orden');
+    else muffAuftritt('aufgabe');
   }, 2000);
 }
 
@@ -7273,9 +7299,12 @@ function renderRevealedCards() {
 }
 
 function afterPackOpen() {
+  const muffNeu = (typeof currentPackCards !== 'undefined' && currentPackCards)
+    ? currentPackCards.filter(c => c && c.isNew).length : 0;
   renderSicher(renderPackScreen, 'packs');
   renderDashboard();
   renderSicher(renderAlbum, 'album');
+  if (muffNeu > 0) setTimeout(function () { muffAuftritt('karte'); }, 700);
 }
 
 // ===================== COLLECTION =====================
@@ -9824,7 +9853,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v121';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v122';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -10233,6 +10262,92 @@ function renderMuff() {
   muffFutterZeichnen(prof, m);
 }
 
+
+
+// ===================== KUDDELMUFF: AUFTRITT IN DER APP =====================
+// Paket B (Nutzer): er zeigt sich zu Erfolgen und einmal am Tag zur Begrüßung.
+// Regeln: höchstens ein Auftritt pro Minute, nie während ein Fenster offen ist,
+// nie auf der Muff-Seite oder im Elternbereich, nur auf Start / Packs / Sammlung.
+const MUFF_GEIST_TEXTE = {
+  gruss:   ['Da bist du ja.', 'Ich habe auf dich gewartet.', 'Schön, dass du kommst.'],
+  hunger:  ['Mein Bauch knurrt ein bisschen.', 'Hast du später etwas für mich?'],
+  aufgabe: ['Das hast du gut gemacht.', 'Ich habe mitgezählt!', 'Jetzt darfst du stolz sein.'],
+  karte:   ['Ist die nicht schön?', 'Die habe ich für dich gefunden.', 'Die riecht noch ganz neu.'],
+  orden:   ['Du wächst mir über den Kopf.', 'So einen Orden hätte ich auch gern.', 'Das war großartig.']
+};
+const MUFF_GEIST_SCREENS = ['dashboard', 'packs', 'collection'];
+let muffGeistTimer = null, muffGeistBildTimer = null, muffGeistLetzter = 0, muffWartet = '';
+
+function muffGeistAus() {
+  const box = document.getElementById('muffGeist');
+  const blase = document.getElementById('muffGeistBlase');
+  if (blase) blase.classList.remove('an');
+  if (box) box.classList.remove('an');
+  clearTimeout(muffGeistTimer);
+}
+
+function muffFensterOffen() {
+  return !!document.querySelector(
+    '#cardReveal.active, .card-detail-overlay.active, .muff-waehlen.an, .ach-popup.active, ' +
+    '.album-wahl.active, .pot-detail.active, .trank-feier.active');
+}
+
+function muffErlaubt() {
+  if (!currentProfile) return false;
+  if (MUFF_GEIST_SCREENS.indexOf(currentScreen) < 0) return false;
+  if (!muffHat(getProfile(currentProfile))) return false;
+  if (muffFensterOffen()) return false;
+  if (Date.now() - muffGeistLetzter < 60000) return false;
+  return true;
+}
+
+function muffAuftritt(art, nurJetzt) {
+  if (!currentProfile) return;
+  if (!muffHat(getProfile(currentProfile))) return;
+  if (!muffErlaubt()) { if (!nurJetzt) muffWartet = art; return; }
+  muffWartet = '';
+  muffZeigen(art);
+}
+
+function muffZeigen(art) {
+  const box = document.getElementById('muffGeist');
+  const blase = document.getElementById('muffGeistBlase');
+  const bild = document.getElementById('muffGeistBild');
+  if (!box || !blase || !bild) return;
+  const texte = MUFF_GEIST_TEXTE[art] || MUFF_GEIST_TEXTE.gruss;
+  blase.textContent = texte[Math.floor(Math.random() * texte.length)];
+  blase.classList.remove('an');
+  bild.src = muffPfad('erscheinen');
+  box.classList.add('an');
+  muffGeistLetzter = Date.now();
+
+  clearTimeout(muffGeistBildTimer);
+  muffGeistBildTimer = setTimeout(function () {
+    const b2 = document.getElementById('muffGeistBild');
+    if (b2) b2.src = muffPfad('idle');
+  }, 3000);
+  setTimeout(function () { blase.classList.add('an'); }, 650);
+
+  clearTimeout(muffGeistTimer);
+  muffGeistTimer = setTimeout(function () {
+    blase.classList.remove('an');
+    box.classList.remove('an');
+  }, 5200);
+
+  // Der Tagesgruß zählt als verbraucht, sobald er wirklich erscheint
+  if (art === 'gruss' || art === 'hunger') {
+    const prof = getProfile(currentProfile);
+    if (prof) { const m = muffVon(prof); m.grusstag = todayStr(); save(); }
+  }
+}
+
+// Einmal am Tag grüßen – knurrt der Bauch, sagt er das
+function muffTagesgruss(prof) {
+  if (!prof || !muffHat(prof)) return;
+  const m = muffVon(prof);
+  if (m.grusstag === todayStr()) return;
+  muffAuftritt(m.satt < 30 ? 'hunger' : 'gruss');
+}
 
 function muffSwatchesZeichnen() {
   const box = document.getElementById('muffSwatches');
