@@ -3175,7 +3175,7 @@ body{
         <div class="muff-futter" id="muffFutter"></div>
         <div class="muff-hinweis" id="muffHinweis"></div>
         <div class="muff-knoepfe">
-          <button class="muff-knopf gold" onclick="muffStreicheln()">Streicheln</button>
+          <button class="muff-knopf gold" id="muffStreichelBtn" onclick="muffStreicheln()">Streicheln</button>
           <button class="muff-knopf leise" onclick="muffFuettern()">Futter geben</button>
         </div>
       </div>
@@ -9789,7 +9789,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v118';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v119';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -10063,7 +10063,8 @@ const MUFF_ZUTATEN = ['hp-zut-001','hp-zut-002','hp-zut-003','hp-zut-004','hp-zu
 const MUFF_BILD_IDLE = 'anim/muff-idle.webp';
 const MUFF_BILD_FREUDE = 'anim/muff-freude.webp';
 const MUFF_BILD_ERSCHEINEN = 'anim/muff-erscheinen.webp';
-let muffBildTimer = null, muffBlaseTimer = null;
+const MUFF_BILD_SCHLAF = 'anim/muff-schlafen.webp';
+let muffBildTimer = null, muffBlaseTimer = null, muffGrussTimer = null, muffSchlaeft = false;
 
 function muffHat(prof) {
   return !!(prof && prof.cards && (prof.cards[MUFF_ID] || 0) > 0);
@@ -10110,6 +10111,7 @@ function muffSage(text, ms) {
   const b = document.getElementById('muffBlase');
   if (!b) return;
   clearTimeout(muffBlaseTimer);
+  clearTimeout(muffGrussTimer);
   b.textContent = text;
   b.classList.add('an');
   muffBlaseTimer = setTimeout(function () { b.classList.remove('an'); }, ms || 2200);
@@ -10165,6 +10167,7 @@ function startMuff() {
   // Beim allerersten Betreten plumpst er herein (einmal pro Sitzung)
   let schon = false;
   try { schon = sessionStorage.getItem('muffErschienen') === '1'; } catch (e) {}
+  if (muffSchlaeft) { img.src = MUFF_BILD_SCHLAF; muffKnopfText(); return; }
   if (!schon) {
     try { sessionStorage.setItem('muffErschienen', '1'); } catch (e) {}
     img.src = MUFF_BILD_ERSCHEINEN;
@@ -10173,11 +10176,32 @@ function startMuff() {
       const i2 = document.getElementById('muffBild');
       if (i2) i2.src = MUFF_BILD_IDLE;
     }, 3000);
-    setTimeout(function () { muffSage('Da bist du ja!', 2400); }, 2600);
+    muffGrussTimer = setTimeout(function () { muffSage('Da bist du ja!', 2400); }, 2600);
   } else {
     img.src = MUFF_BILD_IDLE;
   }
   if (currentScreen !== 'muff') navigateTo('muff');
+}
+
+function muffEinschlafen() {
+  muffSchlaeft = true;
+  clearTimeout(muffBildTimer);
+  const img = document.getElementById('muffBild');
+  if (img) img.src = MUFF_BILD_SCHLAF;
+  muffSage('zzz …', 3200);
+  muffKnopfText();
+}
+
+function muffAufwachen() {
+  muffSchlaeft = false;
+  muffBild(MUFF_BILD_IDLE, 1);
+  muffSage('Er blinzelt dich an.', 2000);
+  muffKnopfText();
+}
+
+function muffKnopfText() {
+  const b = document.getElementById('muffStreichelBtn');
+  if (b) b.textContent = muffSchlaeft ? 'Aufwecken' : 'Streicheln';
 }
 
 function muffStreicheln() {
@@ -10185,6 +10209,10 @@ function muffStreicheln() {
   const prof = getProfile(currentProfile);
   if (!muffHat(prof)) return;
   const m = muffVon(prof);
+  // Im Schlaf weckt ihn die Hand (und danach streichelt man weiter)
+  if (muffSchlaeft) { muffAufwachen(); return; }
+  // Voller Zufriedenheit noch einmal streicheln -> er schlummert ein
+  if (m.zufr >= 99.5) { muffEinschlafen(); return; }
   m.zufr = Math.min(100, m.zufr + 45);
   m.ts = Date.now();
   save();
@@ -10199,6 +10227,7 @@ function muffFuettern() {
   const prof = getProfile(currentProfile);
   if (!muffHat(prof)) return;
   const m = muffVon(prof);
+  if (muffSchlaeft) muffAufwachen();
   m.satt = 100;
   m.zufr = Math.min(100, m.zufr + 6);
   m.ts = Date.now();
@@ -10219,6 +10248,7 @@ function muffZutat(id) {
   const vorrat = prof.cards[id] || 0;
   if (vorrat <= 0) { muffSage('Diese Zutat fehlt dir noch.'); return; }
   const m = muffVon(prof);
+  if (muffSchlaeft) muffAufwachen();
   if (m.fund === todayStr()) { muffSage('Heute hat er schon etwas gefunden.'); return; }
 
   prof.cards[id] = vorrat - 1;
