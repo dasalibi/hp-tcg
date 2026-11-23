@@ -3372,6 +3372,17 @@ body{
     </div>
 
     <div class="parent-section">
+      <h3>🐾 Knuddelmuff: Farbe</h3>
+      <p style="font-size:13px;color:var(--dark-light);margin-bottom:8px;">Wähle Kind – danach darf es die Fellfarbe beim nächsten Öffnen neu wählen:</p>
+      <div class="assign-row">
+        <select id="muffFarbeProfile" onchange="muffFarbeStatus()"></select>
+        <button class="btn-primary btn-small" onclick="muffFarbeZuruecksetzen()">Farbe zurücksetzen</button>
+      </div>
+      <p class="assign-msg" id="muffFarbeMsg"></p>
+      <p style="font-size:12px;color:var(--dark-light);margin-top:8px;">Aktuelle Farbe: <span id="muffFarbeStatus">–</span></p>
+    </div>
+
+    <div class="parent-section">
       <h3>🔥 Streak setzen</h3>
       <p style="font-size:13px;color:var(--dark-light);margin-bottom:8px;">Wähle Kind und setze den Übe-Streak (Tage):</p>
       <div class="assign-row">
@@ -8805,7 +8816,7 @@ function renderParentArea() {
   selectDiv.innerHTML = '';
 
   // Populate assign dropdowns
-  ['assignPackProfile','assignCardProfile','removeCardProfile','assignTokenProfile','assignTrankProfile','streakProfileSelect'].forEach(id => {
+  ['assignPackProfile','assignCardProfile','removeCardProfile','assignTokenProfile','assignTrankProfile','streakProfileSelect','muffFarbeProfile'].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
     sel.innerHTML = '';
@@ -8883,6 +8894,7 @@ function renderParentArea() {
   if (profiles.length > 0) {
     renderParentProfile(profiles[0]);
   }
+  try { muffFarbeStatus(); } catch (e) {}
 }
 
 function renderParentProfile(name) {
@@ -9812,7 +9824,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v120';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v121';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -10183,6 +10195,34 @@ function muffFutterZeichnen(prof, m) {
       ? 'Heute hat er schon etwas gefunden. Morgen wieder.'
       : 'Gratisfutter sättigt immer — eine Zutat lässt ihn heute etwas finden.';
   }
+}
+
+
+function muffFarbeStatus() {
+  const sel = document.getElementById('muffFarbeProfile');
+  const status = document.getElementById('muffFarbeStatus');
+  if (!sel || !status) return;
+  const prof = getProfile(sel.value);
+  if (!prof || !muffHat(prof)) { status.textContent = '– (kein Knuddelmuff)'; return; }
+  const f = prof.muff && prof.muff.farbe;
+  const eintrag = MUFF_FARBEN.filter(function (x) { return x.id === f; })[0];
+  status.textContent = eintrag ? eintrag.name : 'noch nicht gewählt';
+}
+
+// Elternbereich: Farbe freigeben (das Kind wählt beim nächsten Öffnen neu)
+function muffFarbeZuruecksetzen() {
+  const sel = document.getElementById('muffFarbeProfile');
+  const msg = document.getElementById('muffFarbeMsg');
+  if (!sel) return;
+  const prof = getProfile(sel.value);
+  if (!prof) { if (msg) msg.textContent = 'Kind nicht gefunden.'; return; }
+  if (!muffHat(prof)) { if (msg) msg.textContent = sel.value + ' hat den Knuddelmuff noch nicht.'; return; }
+  if (!prof.muff) prof.muff = { satt: 100, zufr: 70, ts: Date.now(), fund: '', farbe: '' };
+  prof.muff.farbe = '';
+  save();
+  if (msg) msg.textContent = 'Farbe zurückgesetzt — ' + sel.value + ' darf neu wählen.';
+  muffFarbeStatus();
+  if (currentProfile === sel.value && currentScreen === 'muff') navigateTo('muff');
 }
 
 function renderMuff() {
