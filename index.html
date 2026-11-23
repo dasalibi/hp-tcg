@@ -2637,6 +2637,42 @@ body{
   .portrait-glass img { transition:opacity .3s ease; }
 }
 </style>
+
+<style>
+/* ===================== KUDDELMUFF: BEGLEITER ===================== */
+#screen-muff.active{display:block;padding:0;overflow:hidden}
+.muff-welt{position:relative;height:100%;overflow:hidden;background:#120c06}
+.muff-hg{position:absolute;left:0;right:0;top:-23%;width:100%;height:116%;object-fit:cover;object-position:50% 50%}
+.muff-schatten{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,13,6,.80) 0%,rgba(20,13,6,.24) 22%,rgba(20,13,6,0) 42%,rgba(20,13,6,.42) 80%,rgba(20,13,6,.66) 100%)}
+.muff-inhalt{position:relative;z-index:2;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:12px 18px 84px}
+.muff-titel{font-family:Georgia,'Times New Roman',serif;font-size:20px;color:#f0dca0;text-align:center;letter-spacing:.06em}
+.muff-unter{text-align:center;font-size:11.5px;color:rgba(243,234,217,.62);margin-top:2px}
+.muff-buehne{position:relative;flex:1;min-height:190px}
+.muff-bild{position:absolute;left:63%;transform:translateX(-50%);bottom:22px;width:33%;max-width:330px;cursor:pointer;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55))}
+.muff-kontakt{position:absolute;left:63%;transform:translateX(-50%);bottom:18px;width:30%;height:22px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.78),rgba(0,0,0,0) 72%)}
+.muff-blase{position:absolute;left:56%;top:0px;transform:translateX(-50%) scale(.9);opacity:0;transition:opacity .22s ease,transform .22s ease;padding:8px 13px;font-size:12.5px;color:#3a2818;background:linear-gradient(160deg,#fffaf0,#f1e2c2);border:1px solid rgba(197,165,90,.85);border-radius:14px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.45);pointer-events:none}
+.muff-blase.an{opacity:1;transform:translateX(-50%) scale(1)}
+.muff-anzeigen{padding:10px 13px;border-radius:14px;background:rgba(18,11,5,.66);border:1px solid rgba(197,165,90,.34)}
+.muff-anzeige+.muff-anzeige{margin-top:8px}
+.muff-zeile{display:flex;justify-content:space-between;align-items:baseline;font-size:11px}
+.muff-lab{color:#e8cd8a;font-weight:600;letter-spacing:.05em}
+.muff-zust{color:rgba(243,234,217,.58);font-size:10.5px}
+.muff-bar{height:8px;border-radius:5px;background:rgba(255,255,255,.10);margin-top:5px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.muff-bar i{display:block;height:100%;border-radius:5px;transition:width .7s cubic-bezier(.3,.8,.3,1)}
+.muff-bar i.satt{background:linear-gradient(90deg,#8a6a1e,#e0c878)}
+.muff-bar i.zufr{background:linear-gradient(90deg,#8a4a3a,#d99a7e)}
+.muff-futter{display:flex;gap:8px;margin-top:10px;justify-content:center}
+.muff-zut{position:relative;width:38px;height:38px;border-radius:10px;background:rgba(18,11,5,.66);border:1px solid rgba(197,165,90,.42);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.muff-zut.leer{opacity:.34}
+.muff-zut-n{position:absolute;right:-4px;bottom:-4px;min-width:15px;height:15px;border-radius:8px;background:#c5a55a;color:#1a1209;font-size:9.5px;font-weight:700;line-height:15px;text-align:center;padding:0 3px}
+.muff-hinweis{font-size:10px;color:rgba(243,234,217,.5);margin-top:6px;text-align:center;min-height:13px}
+.muff-knoepfe{display:flex;gap:9px;margin-top:8px}
+.muff-knopf{flex:1;padding:12px;border-radius:12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.muff-knopf.gold{background:linear-gradient(180deg,#e0c878,#c5a55a);color:#241708;border:1px solid #a08040}
+.muff-knopf.leise{background:rgba(18,11,5,.6);color:#e8cd8a;border:1px solid rgba(197,165,90,.5)}
+#bottomNav.acht .nav-item{padding:6px 9px;font-size:12px}
+#bottomNav.acht .nav-item span{white-space:nowrap}
+</style>
 </head>
 <body>
 
@@ -3112,7 +3148,41 @@ body{
 </div>
 
 <!-- ==================== SCREEN: PORTRÄTGALERIE ==================== -->
-<div class="screen" id="screen-portraits">
+
+  <!-- ==================== KUDDELMUFF ==================== -->
+  <div class="screen" id="screen-muff">
+    <div class="muff-welt">
+      <img class="muff-hg" src="album/muff-nische.jpg" alt="">
+      <div class="muff-schatten"></div>
+      <div class="muff-inhalt">
+        <div class="muff-titel">Der Knuddelmuff</div>
+        <div class="muff-unter" id="muffUnter">Dein Gefährte</div>
+        <div class="muff-buehne">
+          <div class="muff-blase" id="muffBlase"></div>
+          <div class="muff-kontakt"></div>
+          <img class="muff-bild" id="muffBild" src="anim/muff-idle.webp" alt="Knuddelmuff" onclick="muffStreicheln()">
+        </div>
+        <div class="muff-anzeigen">
+          <div class="muff-anzeige">
+            <div class="muff-zeile"><span class="muff-lab">Sättigung</span><span class="muff-zust" id="muffSattZust">satt</span></div>
+            <div class="muff-bar"><i class="satt" id="muffSattBar" style="width:100%"></i></div>
+          </div>
+          <div class="muff-anzeige">
+            <div class="muff-zeile"><span class="muff-lab">Zufriedenheit</span><span class="muff-zust" id="muffZufrZust">ruhig</span></div>
+            <div class="muff-bar"><i class="zufr" id="muffZufrBar" style="width:70%"></i></div>
+          </div>
+        </div>
+        <div class="muff-futter" id="muffFutter"></div>
+        <div class="muff-hinweis" id="muffHinweis"></div>
+        <div class="muff-knoepfe">
+          <button class="muff-knopf gold" onclick="muffStreicheln()">Streicheln</button>
+          <button class="muff-knopf leise" onclick="muffFuettern()">Futter geben</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-portraits">
   <div class="wall-head">
     <div>
       <h2>Die Porträtgalerie</h2>
@@ -3567,6 +3637,10 @@ body{
   <button class="nav-item" data-screen="achievements" onclick="navigateTo('achievements')">
     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 21h8M12 17v4M17 4H7v6a5 5 0 0 0 10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></span>
     <span>Orden</span>
+  </button>
+  <button class="nav-item" data-screen="muff" id="navMuff" onclick="navigateTo('muff')" style="display:none">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="15.4" rx="4.9" ry="4.1"/><circle cx="6.5" cy="9.7" r="2"/><circle cx="10.2" cy="6.7" r="2"/><circle cx="14.5" cy="6.9" r="2"/><circle cx="17.9" cy="10.3" r="2"/></svg></span>
+    <span>Muff</span>
   </button>
 </div>
 
@@ -5121,6 +5195,11 @@ function navigateTo(screen) {
   } else if (screen === 'potions') {
     document.getElementById('screen-potions').classList.add('active');
     renderSicher(renderPotions, 'potions');
+  } else if (screen === 'muff') {
+    const profM = currentProfile ? getProfile(currentProfile) : null;
+    if (!muffHat(profM)) { navigateTo('dashboard'); return; }
+    document.getElementById('screen-muff').classList.add('active');
+    renderSicher(startMuff, 'muff');
   } else if (screen === 'advent') {
     document.getElementById('screen-advent').classList.add('active');
     renderSicher(renderAdvent, 'advent');
@@ -5138,6 +5217,7 @@ function navigateTo(screen) {
   // Keep bottom nav hidden on welcome (and whenever nobody is logged in)
   document.getElementById('bottomNav').style.display =
     (!currentProfile || screen === 'welcome') ? 'none' : 'flex';
+  try { muffNavUpdate(); } catch (e) {}
 }
 
 // ===================== PORTRÄTGALERIE: SCHULLEITERWAND =====================
@@ -9709,7 +9789,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v117';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v118';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -9969,6 +10049,203 @@ if ('serviceWorker' in navigator) {
     window.location.reload();
   });
 }
+
+// ===================== KUDDELMUFF: BEGLEITER IM TAB =====================
+// Der Muff lebt nach dem Erwerb (hp-217) in einem eigenen Tab.
+// Sättigung und Zufriedenheit sind reiner SCHMUCK: kein Verfall mit Folgen,
+// kein Zwang. Ein- bis zweimal streicheln macht ihn glücklich, Gratisfutter
+// sättigt immer. Nur das Füttern einer Trankzutat gibt einen Sammlungs-Bonus
+// (eine Fundkarte pro Tag).
+const MUFF_ID = 'hp-217';
+const MUFF_SATT_PRO_H = 3.5;   // Punkte pro Stunde (nur Optik)
+const MUFF_ZUFR_PRO_H = 1.5;
+const MUFF_ZUTATEN = ['hp-zut-001','hp-zut-002','hp-zut-003','hp-zut-004','hp-zut-005','hp-zut-006'];
+const MUFF_BILD_IDLE = 'anim/muff-idle.webp';
+const MUFF_BILD_FREUDE = 'anim/muff-freude.webp';
+const MUFF_BILD_ERSCHEINEN = 'anim/muff-erscheinen.webp';
+let muffBildTimer = null, muffBlaseTimer = null;
+
+function muffHat(prof) {
+  return !!(prof && prof.cards && (prof.cards[MUFF_ID] || 0) > 0);
+}
+
+// Zustand holen; der Verfall wird beim Betreten nachgerechnet (reine Optik).
+function muffVon(prof) {
+  if (!prof.muff) prof.muff = { satt: 100, zufr: 70, ts: Date.now(), fund: '' };
+  const m = prof.muff;
+  if (typeof m.satt !== 'number') m.satt = 100;
+  if (typeof m.zufr !== 'number') m.zufr = 70;
+  if (!m.ts) m.ts = Date.now();
+  const h = (Date.now() - m.ts) / 3600000;
+  if (h > 0.02) {
+    m.satt = Math.max(0, m.satt - MUFF_SATT_PRO_H * h);
+    m.zufr = Math.max(0, m.zufr - MUFF_ZUFR_PRO_H * h);
+    m.ts = Date.now();
+  }
+  return m;
+}
+
+function muffNavUpdate() {
+  const btn = document.getElementById('navMuff');
+  if (!btn) return;
+  const prof = currentProfile ? getProfile(currentProfile) : null;
+  const da = muffHat(prof);
+  btn.style.display = da ? '' : 'none';
+  const nav = document.getElementById('bottomNav');
+  if (nav) nav.classList.toggle('acht', !!da);
+}
+
+function muffBild(datei, ms) {
+  const img = document.getElementById('muffBild');
+  if (!img) return;
+  clearTimeout(muffBildTimer);
+  img.src = datei;
+  muffBildTimer = setTimeout(function () {
+    const i2 = document.getElementById('muffBild');
+    if (i2) i2.src = MUFF_BILD_IDLE;
+  }, ms || 3400);
+}
+
+function muffSage(text, ms) {
+  const b = document.getElementById('muffBlase');
+  if (!b) return;
+  clearTimeout(muffBlaseTimer);
+  b.textContent = text;
+  b.classList.add('an');
+  muffBlaseTimer = setTimeout(function () { b.classList.remove('an'); }, ms || 2200);
+}
+
+function muffLabels(m) {
+  const satt = document.getElementById('muffSattBar');
+  const zufr = document.getElementById('muffZufrBar');
+  if (satt) satt.style.width = Math.round(m.satt) + '%';
+  if (zufr) zufr.style.width = Math.round(m.zufr) + '%';
+  const sz = document.getElementById('muffSattZust');
+  const zz = document.getElementById('muffZufrZust');
+  if (sz) sz.textContent = m.satt > 80 ? 'pappsatt' : (m.satt > 45 ? 'satt' : (m.satt > 20 ? 'hungrig' : 'sehr hungrig'));
+  if (zz) zz.textContent = m.zufr > 85 ? 'glücklich' : (m.zufr > 55 ? 'ruhig' : (m.zufr > 25 ? 'unruhig' : 'traurig'));
+}
+
+function muffFutterZeichnen(prof, m) {
+  const box = document.getElementById('muffFutter');
+  if (!box) return;
+  const besitz = (prof && prof.cards) || {};
+  box.innerHTML = MUFF_ZUTATEN.map(function (id) {
+    const z = getCardById(id);
+    if (!z) return '';
+    const n = besitz[id] || 0;
+    return '<button class="muff-zut' + (n > 0 ? '' : ' leer') + '" title="' + z.name + '" onclick="muffZutat(\'' + id + '\')">' +
+             '<span>' + (z.icon || '✨') + '</span>' +
+             (n > 0 ? '<span class="muff-zut-n">' + n + '</span>' : '') +
+           '</button>';
+  }).join('');
+  const hin = document.getElementById('muffHinweis');
+  if (hin) {
+    hin.textContent = (m.fund === todayStr())
+      ? 'Heute hat er schon etwas gefunden. Morgen wieder.'
+      : 'Gratisfutter sättigt immer — eine Zutat lässt ihn heute etwas finden.';
+  }
+}
+
+function renderMuff() {
+  const prof = currentProfile ? getProfile(currentProfile) : null;
+  if (!muffHat(prof)) return;
+  const m = muffVon(prof);
+  muffLabels(m);
+  muffFutterZeichnen(prof, m);
+}
+
+function startMuff() {
+  const prof = currentProfile ? getProfile(currentProfile) : null;
+  if (!muffHat(prof)) return;
+  const m = muffVon(prof);
+  renderMuff();
+  const img = document.getElementById('muffBild');
+  if (!img) return;
+  // Beim allerersten Betreten plumpst er herein (einmal pro Sitzung)
+  let schon = false;
+  try { schon = sessionStorage.getItem('muffErschienen') === '1'; } catch (e) {}
+  if (!schon) {
+    try { sessionStorage.setItem('muffErschienen', '1'); } catch (e) {}
+    img.src = MUFF_BILD_ERSCHEINEN;
+    clearTimeout(muffBildTimer);
+    muffBildTimer = setTimeout(function () {
+      const i2 = document.getElementById('muffBild');
+      if (i2) i2.src = MUFF_BILD_IDLE;
+    }, 3000);
+    setTimeout(function () { muffSage('Da bist du ja!', 2400); }, 2600);
+  } else {
+    img.src = MUFF_BILD_IDLE;
+  }
+  if (currentScreen !== 'muff') navigateTo('muff');
+}
+
+function muffStreicheln() {
+  if (!currentProfile) return;
+  const prof = getProfile(currentProfile);
+  if (!muffHat(prof)) return;
+  const m = muffVon(prof);
+  m.zufr = Math.min(100, m.zufr + 45);
+  m.ts = Date.now();
+  save();
+  muffLabels(m);
+  muffBild(MUFF_BILD_FREUDE, 3600);
+  const saetze = ['schnurr …', 'Er lehnt sich an deine Hand.', 'Seine Ohren zucken vor Freude.'];
+  muffSage(saetze[Math.floor(Math.random() * saetze.length)], 2200);
+}
+
+function muffFuettern() {
+  if (!currentProfile) return;
+  const prof = getProfile(currentProfile);
+  if (!muffHat(prof)) return;
+  const m = muffVon(prof);
+  m.satt = 100;
+  m.zufr = Math.min(100, m.zufr + 6);
+  m.ts = Date.now();
+  save();
+  muffLabels(m);
+  muffFutterZeichnen(prof, m);
+  muffBild(MUFF_BILD_FREUDE, 2600);
+  muffSage('mampf …', 2000);
+}
+
+// Eine Trankzutat verfüttern: sättigt, macht glücklich und gibt EINMAL pro Tag
+// eine zufällige Karte für die Sammlung (Verteilung wie ein Pack).
+function muffZutat(id) {
+  if (!currentProfile) return;
+  const prof = getProfile(currentProfile);
+  if (!muffHat(prof)) return;
+  prof.cards = prof.cards || {};
+  const vorrat = prof.cards[id] || 0;
+  if (vorrat <= 0) { muffSage('Diese Zutat fehlt dir noch.'); return; }
+  const m = muffVon(prof);
+  if (m.fund === todayStr()) { muffSage('Heute hat er schon etwas gefunden.'); return; }
+
+  prof.cards[id] = vorrat - 1;
+  if (prof.cards[id] <= 0) delete prof.cards[id];
+  m.satt = 100;
+  m.zufr = Math.min(100, m.zufr + 20);
+  m.ts = Date.now();
+  m.fund = todayStr();
+
+  const rarity = rollRarity(false);
+  let pool = CARD_DB.filter(function (c) { return c.rarity === rarity && c.image; });
+  if (!pool.length) pool = CARD_DB.filter(function (c) { return c.image; });
+  const karte = pool[Math.floor(Math.random() * pool.length)];
+  const isNew = !prof.cards[karte.id];
+  prof.cards[karte.id] = (prof.cards[karte.id] || 0) + 1;
+  if (typeof checkAchievements === 'function') { try { checkAchievements(prof); } catch (e) {} }
+  save();
+
+  muffLabels(m);
+  muffFutterZeichnen(prof, m);
+  muffBild(MUFF_BILD_FREUDE, 3400);
+  muffSage('Er hat etwas für dich gefunden!', 2400);
+  setTimeout(function () {
+    showCardReveal([Object.assign({}, karte, { isNew: isNew })], function () { navigateTo('muff'); });
+  }, 1500);
+}
+
 </script>
 <!-- ==================== BRAU-SZENE (Zauberkessel) ==================== -->
 <div class="brau-szene" id="brauSzene">
