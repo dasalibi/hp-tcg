@@ -4776,9 +4776,24 @@ const ACHIEVEMENTS = [
   { id:'brewRecipes', cat:'Tränke', icon:'📜', name:'Fünf Rezepte gemeistert', desc:'Braue jeden der fünf Tränke mindestens einmal', goal:5, val: p => brewsDistinct(p) },
   { id:'zutAll', cat:'Tränke', icon:'🌿', name:'Zutatenkenner', desc:'Besitze alle 6 Zutatenarten gleichzeitig', goal:6, val: p => zutatenArten(p) },
   { id:'famBonus5', cat:'Tränke', icon:'🎁', name:'Familien-Belohnung', desc:'Erhalte 5 Tränke aus dem Familien-Bonus', goal:5, val: p => p.familienTraenke || 0 },
+
+  // ---- Runen ----
+  { id:'rune1', cat:'Runen', icon:'🪨', name:'Die erste Rune', desc:'Ziehe deine erste Rune aus einem Pack', goal:1, val: p => runenGefunden(p) },
+  { id:'rune10', cat:'Runen', icon:'📜', name:'Runensammler', desc:'Ziehe 10 Runen', goal:10, val: p => runenGefunden(p) },
+  { id:'rune50', cat:'Runen', icon:'🔮', name:'Runenleser', desc:'Ziehe 50 Runen', goal:50, val: p => runenGefunden(p) },
+  { id:'rune100', cat:'Runen', icon:'🗿', name:'Runenkenner', desc:'Ziehe 100 Runen', goal:100, val: p => runenGefunden(p) },
+  { id:'rune500', cat:'Runen', icon:'🌟', name:'Runenmeister', desc:'Ziehe 500 Runen', goal:500, val: p => runenGefunden(p) },
+  { id:'wort1', cat:'Runen', icon:'⚒️', name:'Wortschmied', desc:'Schmiede dein erstes Runenwort', goal:1, val: p => runenWoerterAnzahl(p) },
+  { id:'wortKat4', cat:'Runen', icon:'🕯️', name:'Vier Zungen', desc:'Schmiede ein Runenwort aus jeder der vier Kategorien', goal:4, val: p => runenWortKategorien(p) },
+  { id:'wortStufe3', cat:'Runen', icon:'🔥', name:'Meisterstufe', desc:'Schmiede ein Runenwort der dritten Stufe', goal:1, val: p => runenWortStufe3(p) },
+  { id:'rahmen1', cat:'Runen', icon:'🖼️', name:'Der erste Rahmen', desc:'Fasse deine erste Karte in einen Rahmen', goal:1, val: p => rahmenGefasstAnzahl(p) },
+  { id:'rahmen10', cat:'Runen', icon:'🧱', name:'Steinmetz', desc:'Fasse 10 Karten in einen Rahmen', goal:10, val: p => rahmenGefasstAnzahl(p) },
+  { id:'rahmen50', cat:'Runen', icon:'⚜️', name:'Rahmenhandwerker', desc:'Fasse 50 Karten in einen Rahmen', goal:50, val: p => rahmenGefasstAnzahl(p) },
+  { id:'rahmen100', cat:'Runen', icon:'🏛️', name:'Vergolder', desc:'Fasse 100 Karten in einen Rahmen', goal:100, val: p => rahmenGefasstAnzahl(p) },
+  { id:'rahmen250', cat:'Runen', icon:'👑', name:'Herr der Rahmen', desc:'Fasse 250 Karten in einen Rahmen', goal:250, val: p => rahmenGefasstAnzahl(p) },
 ];
 
-const ACH_CATS = ['Sammlung', 'Fleiß', 'Ausdauer', 'Packs', 'Tauschen', 'Tränke', 'Album', 'Saisonal'];
+const ACH_CATS = ['Sammlung', 'Fleiß', 'Ausdauer', 'Packs', 'Tauschen', 'Tränke', 'Runen', 'Album', 'Saisonal'];
 
 // ---- Hilfszähler für die Orden ----
 // Zutaten-Karten (hp-zut-*) sind KEINE Sammelkarten – sie zaehlen nicht in Sammlung/Zaehlern
@@ -10113,7 +10128,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v123';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v124';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -10814,7 +10829,10 @@ var RUNEN_POS = {"sonnenfeuer-1": [[0.4045, 0.1846, 0.6424, 0.3984], [0.3733, 0.
 /* ---------- Vorrat ---------- */
 function runenVorrat(prof) { if (!prof.runen) prof.runen = {}; return prof.runen; }
 function runeAnzahl(prof, id) { return runenVorrat(prof)[id] || 0; }
-function runeGeben(prof, id) { var r = runenVorrat(prof); r[id] = (r[id] || 0) + 1; }
+function runeGeben(prof, id) {
+  var r = runenVorrat(prof); r[id] = (r[id] || 0) + 1;
+  prof.runenGefunden = (prof.runenGefunden || 0) + 1;   // Lebenszeit-Zaehler fuer die Orden
+}
 function runenWert(id) { return Math.pow(2, RUNEN_IDS.indexOf(id)); }
 function runeZufallsId() {
   var s = 0, i;
@@ -10958,6 +10976,28 @@ function rahmenFassenAusDetail() {
     try { renderRunenkammer(); } catch (e) {}
   }
 }
+
+/* ---------- Ordens-Zaehler ---------- */
+function runenGefunden(p) {
+  if (p.runenGefunden === undefined) {          // Bestandsprofile: einmalig aus dem Vorrat starten
+    var sum = 0, k;
+    for (k in (p.runen || {})) sum += p.runen[k];
+    p.runenGefunden = sum;
+  }
+  return p.runenGefunden;
+}
+function runenWoerterAnzahl(p) { return Object.keys(p.runenWoerter || {}).length; }
+function runenWortKategorien(p) {
+  var s = {}, ids = Object.keys(p.runenWoerter || {});
+  for (var i = 0; i < ids.length; i++) s[String(ids[i]).split('-')[0]] = 1;
+  return Object.keys(s).length;
+}
+function runenWortStufe3(p) {
+  var ids = Object.keys(p.runenWoerter || {});
+  for (var i = 0; i < ids.length; i++) if (/-3$/.test(ids[i])) return 1;
+  return 0;
+}
+function rahmenGefasstAnzahl(p) { return Object.keys(p.rahmen || {}).length; }
 
 /* ---------- Kammer-Oberflaeche ---------- */
 // Pfade bewusst mit Backticks: deploy.sh schreibt '.jpg' und ".jpg" zu .jpg um,
