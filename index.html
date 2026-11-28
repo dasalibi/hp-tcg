@@ -2791,6 +2791,9 @@ body{
 .rahmen-vorschau.gefasst { box-shadow: 0 0 16px rgba(197,165,90,.45), 0 6px 18px rgba(0,0,0,.55); }
 .rahmen-locked { opacity: .5; }
 .rahmen-kachel { width: 100%; margin: auto; }
+.rn-aufw .tw { margin-left: 8px; font-size: 15px; line-height: 1; color: #b99a5a; cursor: pointer;
+               border-left: 1px solid rgba(197,165,90,.28); padding-left: 8px; }
+.rn-aufw .tw:hover { color: #e0c878; text-shadow: 0 0 8px rgba(197,165,90,.5); }
   /* RUNEN-ENDE */
 </style>
 
@@ -3678,6 +3681,7 @@ body{
       <button data-tab="karten" onclick="tradePickTab('karten')">Karten</button>
       <button data-tab="zutaten" onclick="tradePickTab('zutaten')">Zutaten</button>
       <button data-tab="traenke" onclick="tradePickTab('traenke')">Tränke</button>
+      <button data-tab="runen" onclick="tradePickTab('runen')">Runen</button>
     </div>
     <input id="tradePickSearch" placeholder="Suchen…" oninput="tradePickSuche(this.value)">
     <div id="tradePickList"></div>
@@ -5076,6 +5080,8 @@ function initData() {
   data = loadData();
   if (!data) data = { pin: DEFAULT_PIN, profiles: {} };
   if (!data.tradeOffers) data.tradeOffers = [];
+  // Runen: Bestandsprofile bekommen ihren Lebenszeit-Zaehler aus dem Vorrat
+  if (typeof runenZaehlerMigrieren === 'function') runenZaehlerMigrieren(data);
   checkFamilyBonus();          // Familien-Trank fuer gestern pruefen/vergeben
   // Try loading server backup in background (for newer version)
   setTimeout(loadServerBackup, 500);
@@ -9408,7 +9414,7 @@ function renderTrades() {
   const myOffers = offers.filter(o => o.from === myName);
   const myDiv = document.getElementById('myTrades');
   if (myOffers.length === 0) {
-    myDiv.innerHTML = '<p style="color:var(--dark-light);font-size:14px;">Du hast keine aktiven Angebote. Tippe in der Sammlung auf eine Karte (oder im Labor auf einen Trank bzw. eine Zutat) und wähle „Zum Tausch anbieten“.</p>';
+    myDiv.innerHTML = '<p style="color:var(--dark-light);font-size:14px;">Du hast keine aktiven Angebote. Tippe in der Sammlung auf eine Karte (oder im Labor auf einen Trank bzw. eine Zutat) und wähle „Zum Tausch anbieten“ — oder tippe in der Runenkammer auf eine Rune und dann auf ⇄.</p>';
   } else {
     myDiv.innerHTML = '';
     myOffers.forEach(o => renderTradeOffer(o, myDiv, 'mine'));
@@ -9680,6 +9686,18 @@ function fremdeBesitzMap() {
   return map;
 }
 function fremdeBesitzer(cardId) { return fremdeBesitzMap()[cardId] || []; }
+function fremdeRunenMap() {
+  const map = {};
+  const alle = (data && data.profiles) || {};
+  Object.keys(alle).forEach(n => {
+    if (n === currentProfile) return;
+    const rs = (alle[n] || {}).runen || {};
+    Object.keys(rs).forEach(id => {
+      if (rs[id] > 0) (map[id] = map[id] || []).push({ name: n, n: rs[id] });
+    });
+  });
+  return map;
+}
 // Wer (außer mir) hat welche Tränke im Regal? { trankId: [{name, n}] }
 function fremdeTrankMap() {
   const map = {};
@@ -9697,21 +9715,25 @@ function fremdeTrankMap() {
 // ---- Gegenstände im Tausch: { typ:'karte'|'trank', id, n } ----
 function tradeItemName(it) {
   if (!it) return '?';
+  if (it.typ === 'rune') return RUNEN_NAMEN[it.id] || '?';
   if (it.typ === 'trank') { const t = trankById(it.id); return t ? t.name : '?'; }
   const c = getCardById(it.id); return c ? c.name : '?';
 }
 function tradeItemImg(it) {
   if (!it) return '';
+  if (it.typ === 'rune') return runenBild(it.id);
   if (it.typ === 'trank') { const t = trankById(it.id); return t ? (t.img || '') : ''; }
   const c = getCardById(it.id); return c ? (c.image || '') : '';
 }
 function tradeItemIcon(it) {
+  if (it.typ === 'rune') return 'ᚠ';
   if (it.typ === 'trank') return '🧪';
   const c = getCardById(it.id);
   return (c && c.zutat) ? '🌿' : '🃏';
 }
 function tradeItemBestand(prof, it) {
   if (!prof || !it) return 0;
+  if (it.typ === 'rune') return runeAnzahl(prof, it.id);
   if (it.typ === 'trank') return trankAnzahl(prof, it.id);
   return (prof.cards || {})[it.id] || 0;
 }
@@ -9735,6 +9757,14 @@ function offerWantItemsOf(offer) {
 function tradeItemTransfer(von, zu, it) {
   if (!von || !zu || !it) return;
   if (it.typ === 'trank') { for (let i = 0; i < (it.n || 1); i++) trankUebertragen(von, zu, it.id); return; }
+  if (it.typ === 'rune') {
+    if (!von.runen) von.runen = {};
+    if (!zu.runen) zu.runen = {};
+    von.runen[it.id] = (von.runen[it.id] || 0) - (it.n || 1);
+    if (von.runen[it.id] <= 0) delete von.runen[it.id];
+    zu.runen[it.id] = (zu.runen[it.id] || 0) + (it.n || 1);
+    return;
+  }
   if (!von.cards) von.cards = {};
   if (!zu.cards) zu.cards = {};
   von.cards[it.id] = (von.cards[it.id] || 0) - (it.n || 1);
@@ -9820,7 +9850,11 @@ function renderTradePick() {
     pk.seite === 'items' ? 'Was bietest du?' : 'Was möchtest du dafür?';
 
   let eintraege;
-  if (pk.tab === 'traenke') {
+  if (pk.tab === 'runen') {
+    const rnBesitz = fremdeRunenMap();
+    eintraege = RUNEN_IDS.map(id => ({ typ: 'rune', id: id, name: RUNEN_NAMEN[id],
+      img: runenBild(id), bestand: runeAnzahl(prof, id), fremd: rnBesitz[id] || [] }));
+  } else if (pk.tab === 'traenke') {
     const trBesitz = fremdeTrankMap();
     eintraege = TRAENKE.map(t => ({ typ: 'trank', id: t.id, name: t.name, img: t.img,
       bestand: trankAnzahl(prof, t.id), fremd: trBesitz[t.id] || [] }));
@@ -9858,7 +9892,7 @@ function renderTradePick() {
     const zeile2 = [];
     if (e.bestand > 0) zeile2.push('<span class="tpr-have">✓ ' + e.bestand + '</span>');
     if (e.fremd.length) zeile2.push('<span class="tpr-owner">' + e.fremd.map(x => x.name + ' ' + x.n).join(' · ') + '</span>');
-    row.innerHTML = (e.img ? '<img src="' + e.img + '" alt="">' : '<span style="width:26px;text-align:center;">' + (e.typ === 'trank' ? '🧪' : '🌿') + '</span>')
+    row.innerHTML = (e.img ? '<img src="' + e.img + '" alt="">' : '<span style="width:26px;text-align:center;">' + e.typ === 'rune' ? 'ᚠ' : (e.typ === 'trank' ? '🧪' : '🌿') + '</span>')
       + '<span class="tpr-name">' + e.name + (zeile2.length ? '<span>' + zeile2.join(' · ') + '</span>' : '') + '</span>'
       + (drin ? '<span class="tpr-drin">' + drin + '×</span>' : '')
       + '<button class="tpr-add" onclick="tradePickAdd(\'' + e.typ + '\',\'' + e.id + '\')">＋</button>';
@@ -9880,9 +9914,9 @@ function tradePickAdd(typ, id) {
   renderTradeDraft();
 }
 
-function openCreateTradeModal(cardId, trankId) {
+function openCreateTradeModal(cardId, trankId, runeId) {
   closeCardDetail();
-  const nurTaler = !cardId && !trankId;
+  const nurTaler = !cardId && !trankId && !runeId;
   const card = cardId ? getCardById(cardId) : null;
   const trank = trankId ? trankById(trankId) : null;
   if (nurTaler && !halTalerNutzen()) return;
@@ -9892,6 +9926,7 @@ function openCreateTradeModal(cardId, trankId) {
   window._tradeDraft = { items: [], want: [], wantMode: 'all' };
   if (cardId) window._tradeDraft.items.push({ typ: 'karte', id: cardId, n: 1 });
   if (trankId) window._tradeDraft.items.push({ typ: 'trank', id: trankId, n: 1 });
+  if (runeId) window._tradeDraft.items.push({ typ: 'rune', id: runeId, n: 1 });
   const allRadio = document.querySelector('input[name="tradeMode"][value="all"]');
   if (allRadio) allRadio.checked = true;
   renderTradeDraft();
@@ -10128,7 +10163,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v124';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v125';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -10986,6 +11021,19 @@ function runenGefunden(p) {
   }
   return p.runenGefunden;
 }
+// Einmalige Migration beim Laden: Bestandsprofile starten mit ihrem Vorrat.
+// Wichtig: MUSS beim Laden laufen, nicht erst beim ersten Abfragen - sonst wuerde
+// eine per Tausch erhaltene Rune als "gefunden" gezaehlt.
+function runenZaehlerMigrieren(d) {
+  var profs = (d && d.profiles) || {}, k, r;
+  for (k in profs) {
+    var p = profs[k];
+    if (!p || p.runenGefunden !== undefined) continue;
+    var sum = 0;
+    for (r in (p.runen || {})) sum += p.runen[r];
+    p.runenGefunden = sum;
+  }
+}
 function runenWoerterAnzahl(p) { return Object.keys(p.runenWoerter || {}).length; }
 function runenWortKategorien(p) {
   var s = {}, ids = Object.keys(p.runenWoerter || {});
@@ -11079,7 +11127,13 @@ function runenAufwertungFeld(el) {
   box.innerHTML = '<img src="' + runenBild(id) + '" alt=""><span class="n">\u00d72</span>'
                 + '<span class="pfeil">\u2192</span>'
                 + '<img src="' + runenBild(naechste) + '" alt=""><span class="n">\u00d71</span>'
-                + '<span class="ok">\u2713</span>';
+                + '<span class="ok">\u2713</span>'
+                + '<span class="tw" title="zum Tausch anbieten">\u21c4</span>';
+  box.querySelector('.tw').onclick = function (ev) {
+    ev.stopPropagation();
+    box.remove();
+    if (typeof openCreateTradeModal === 'function') openCreateTradeModal('', '', id);
+  };
   box.querySelector('.ok').onclick = function (ev) {
     ev.stopPropagation();
     var p = getProfile(currentProfile), r = runenVorrat(p);
