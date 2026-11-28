@@ -2636,6 +2636,162 @@ body{
 @media (prefers-reduced-motion: reduce) {
   .portrait-glass img { transition:opacity .3s ease; }
 }
+/* RUNEN-START */
+/* ============================================================
+   RUNEN — Kammer & Schmiede (Optik)
+   Quelle: runen/app-runen.css ·  eingebacken von runen/_install_runen.py
+   ============================================================ */
+
+#screen-runen { padding: 16px 12px 96px; }
+.rn-bg { position: relative; border-radius: 14px; overflow: hidden; padding: 16px 12px 22px;
+         background: radial-gradient(ellipse 120% 70% at 50% 40%, #1c1813 0%, #13100c 50%, #0b0907 100%);
+         box-shadow: inset 0 0 60px rgba(0,0,0,.7); }
+.rn-titel { font-family: var(--font-serif); font-size: 19px; letter-spacing: .10em; text-transform: uppercase;
+            color: #e0c878; text-align: center; margin: 2px 0 4px;
+            text-shadow: 0 0 16px rgba(197,165,90,.35); }
+.rn-zier { display: flex; align-items: center; justify-content: center; gap: 10px; color: #8e7d5c; margin-bottom: 16px; }
+.rn-zier i { display: block; width: 54px; height: 1px; background: linear-gradient(90deg, transparent, #8e7d5c); }
+.rn-zier i:last-child { background: linear-gradient(90deg, #8e7d5c, transparent); }
+
+/* Vorrat */
+.rn-runen { display: grid; grid-template-columns: repeat(6, 96px); gap: 8px 6px;
+             justify-content: center; margin-bottom: 20px; }
+.rn-rune { position: relative; cursor: pointer; }
+.rn-rune img { width: 100%; height: 132px; object-fit: contain; display: block;
+               filter: drop-shadow(0 5px 9px rgba(0,0,0,.6)); }
+.rn-rune.leer img { opacity: .3; filter: grayscale(1) drop-shadow(0 5px 9px rgba(0,0,0,.4)); }
+.rn-rune:hover img { filter: drop-shadow(0 0 9px rgba(197,165,90,.5)) drop-shadow(0 5px 9px rgba(0,0,0,.6)); }
+.rn-zahl { position: absolute; top: 2px; right: 2px; width: 19px; height: 19px; border-radius: 50%;
+           background: #c5a55a; color: #2a1a10; display: grid; place-items: center;
+           font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,.55); }
+.rn-nm { display: block; text-align: center; font-size: 8.5px; letter-spacing: .07em;
+         text-transform: uppercase; color: #9c8e74; margin-top: 1px; }
+.rn-rune.leer .rn-nm { opacity: .5; }
+
+/* Woerter */
+.rn-woerter { display: flex; gap: 10px; justify-content: center; }
+.rn-spalte { flex: 0 1 122px; min-width: 0; }
+.rn-kat { font-family: var(--font-serif); font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+          color: #b99a5a; text-align: center; margin-bottom: 10px; padding-bottom: 6px;
+          border-bottom: 1px solid rgba(197,165,90,.22); }
+.rn-wort { margin-bottom: 9px; }
+.rn-tile { position: relative; cursor: pointer; }
+.rn-tile img { width: 100%; max-width: 96px; height: 152px; object-fit: contain;
+               margin: 0 auto; display: block; }
+.rn-wort.aktiv .rn-tile img { filter: drop-shadow(0 0 8px rgba(197,165,90,.45)) drop-shadow(0 5px 9px rgba(0,0,0,.5)); }
+.rn-wort.erworben .rn-tile img { opacity: .55; filter: grayscale(.8); }
+.rn-wort.offen .rn-tile img { opacity: .26; filter: grayscale(1) brightness(.8); }
+.rn-wname { font-family: var(--font-serif); font-size: 9.5px; color: #e0c878; text-align: center; margin-top: 4px; }
+.rn-weff { font-size: 8.5px; line-height: 1.35; color: #cfc2a6; font-style: italic; text-align: center; margin-top: 3px; }
+.rn-wort.erworben .rn-wname { color: #8d8069; }
+.rn-wort.erworben .rn-weff { color: #8b7f6c; }
+.rn-wort.offen .rn-wname { color: #6b6154; }
+.rn-wort.offen .rn-weff { color: #5d5449; }
+
+/* verhuellte Kachel: Nebel */
+.rn-wort.verhuellt .rn-tile img { opacity: .2; filter: grayscale(1) brightness(.4); }
+.rn-nebel { position: absolute; pointer-events: none; }
+.rn-nebel.n1 { inset: -10% -14% -4% -14%; filter: blur(9px);
+  background: radial-gradient(ellipse 44% 26% at 36% 30%, rgba(4,5,7,.95), rgba(4,5,7,0) 66%),
+              radial-gradient(ellipse 40% 24% at 66% 48%, rgba(3,4,6,.96), rgba(3,4,6,0) 68%),
+              radial-gradient(ellipse 50% 30% at 46% 70%, rgba(4,5,7,.92), rgba(4,5,7,0) 70%);
+  animation: rnNebelA 13s ease-in-out infinite alternate; }
+.rn-nebel.n2 { inset: -14% -10% 4% -10%; filter: blur(15px); opacity: .85;
+  background: radial-gradient(ellipse 30% 16% at 40% 22%, rgba(84,96,112,.55), rgba(84,96,112,0) 70%),
+              radial-gradient(ellipse 26% 14% at 62% 40%, rgba(70,80,96,.45), rgba(70,80,96,0) 72%),
+              radial-gradient(ellipse 34% 16% at 44% 58%, rgba(58,68,82,.42), rgba(58,68,82,0) 72%);
+  animation: rnNebelB 19s ease-in-out infinite alternate; }
+.rn-nebel.n3 { inset: 6% -16% 16% -16%; filter: blur(20px); opacity: .55;
+  background: radial-gradient(ellipse 46% 14% at 50% 50%, rgba(120,134,152,.42), rgba(120,134,152,0) 72%);
+  animation: rnNebelC 23s ease-in-out infinite alternate; }
+@keyframes rnNebelA { from { transform: translate(-3%,2%) scale(1.02) } to { transform: translate(3%,-3%) scale(1.10) } }
+@keyframes rnNebelB { from { transform: translate(3%,-2%) scale(1.05) } to { transform: translate(-4%,3%) scale(1.12) } }
+@keyframes rnNebelC { from { transform: translate(-5%,0) scaleX(1) } to { transform: translate(5%,-4%) scaleX(1.15) } }
+
+/* Aufwertungsfeld */
+.rn-aufw { position: absolute; z-index: 3200; display: flex; align-items: center; gap: 5px;
+           padding: 6px 8px; border-radius: 10px; background: rgba(16,13,10,.97);
+           border: 1px solid rgba(197,165,90,.45); box-shadow: 0 8px 20px rgba(0,0,0,.7); white-space: nowrap; }
+.rn-aufw img { width: 30px; height: 54px; object-fit: contain; }
+.rn-aufw .n { font-size: 11px; color: #e0c878; }
+.rn-aufw .pfeil { color: #b99a5a; font-size: 13px; }
+.rn-aufw .ok { margin-left: 3px; width: 25px; height: 25px; border-radius: 50%; display: grid;
+               place-items: center; background: linear-gradient(180deg,#d8b96f,#8a6a33);
+               color: #2a1a10; font-size: 13px; font-weight: 700; cursor: pointer;
+               box-shadow: 0 0 10px rgba(220,190,120,.55); animation: rnOkPuls 2.2s ease-in-out infinite; }
+@keyframes rnOkPuls { 0%,100% { transform: scale(1) } 50% { transform: scale(1.1) } }
+
+/* Schmiede */
+#rnSchmiede { position: fixed; inset: 0; z-index: 3300; display: none; align-items: center; justify-content: center;
+              background: radial-gradient(circle at 50% 44%, rgba(24,19,13,.96), rgba(6,5,4,.99)); }
+#rnSchmiede.an { display: flex; }
+.rn-sch { position: relative; width: 260px; height: 470px; }
+.rn-sch-stein { position: absolute; left: 50%; top: 50%; width: 190px; height: 338px; object-fit: contain;
+                transform: translate(-50%,-50%); opacity: .85; filter: grayscale(.55) brightness(.62); }
+.rn-glut { position: absolute; left: 50%; top: 50%; width: 200px; height: 124px; transform: translate(-50%,-50%);
+           border-radius: 50%; filter: blur(28px); opacity: .12;
+           background: radial-gradient(ellipse at center, rgba(255,206,120,.6), rgba(255,180,80,0) 70%);
+           transition: opacity .35s ease; }
+.rn-mal { position: absolute; left: 50%; top: 50%; width: 190px; height: 338px;
+          transform: translate(-50%,-50%); touch-action: none; cursor: crosshair; z-index: 2; }
+.rn-hinweis { position: absolute; left: -40px; right: -40px; top: 2px; text-align: center; font-size: 11.5px;
+              color: #c8b795; font-style: italic; text-shadow: 0 1px 4px rgba(0,0,0,.9); transition: opacity .5s ease; }
+.rn-hinweis.weg { opacity: 0; }
+.rn-sch-wort { position: absolute; left: 50%; top: 50%; width: 190px; height: 338px; object-fit: contain;
+               z-index: 3; transform: translate(-50%,-50%) scale(.9); opacity: 0; pointer-events: none; }
+.rn-sch.fertig .rn-sch-wort { animation: rnWort 1.4s cubic-bezier(.2,.9,.3,1.15) forwards; }
+@keyframes rnWort {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.9); filter: brightness(.3); }
+  40% { opacity: 1; }
+  100% { opacity: 1; transform: translate(-50%,-50%) scale(1);
+         filter: drop-shadow(0 0 24px rgba(225,190,110,.6)) drop-shadow(0 9px 16px rgba(0,0,0,.6)); }
+}
+.rn-sch-name { position: absolute; left: -30px; right: -30px; bottom: 2px; text-align: center;
+               font-family: var(--font-serif); font-size: 14px; letter-spacing: .12em; color: #e0c878; opacity: 0; }
+.rn-sch.fertig .rn-sch-name { animation: rnName 1.1s ease-out .3s forwards; }
+@keyframes rnName { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.rn-blitz { position: fixed; inset: 0; pointer-events: none; opacity: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255,246,214,.95), rgba(255,226,150,0) 58%); }
+.rn-blitz.an { animation: rnBlitz .55s ease-out; }
+@keyframes rnBlitz { 0% { opacity: 0 } 16% { opacity: 1 } 100% { opacity: 0 } }
+.rn-funken { position: absolute; left: 50%; top: 50%; width: 2px; height: 2px; pointer-events: none; z-index: 4; }
+.rn-funken span { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #ffe9a8;
+                  box-shadow: 0 0 9px rgba(255,214,130,.95); animation: rnFunke 1s ease-out forwards; }
+@keyframes rnFunke { 0% { opacity: 1; transform: translate(0,0) scale(1) }
+                     100% { opacity: 0; transform: translate(var(--dx),var(--dy)) scale(.15) } }
+
+/* Fehlende Runen */
+.rn-fehlt { text-align: center; color: #e8dcc2; padding: 22px 26px; border-radius: 14px;
+            background: rgba(24,19,13,.96); border: 1px solid rgba(197,165,90,.35); max-width: 84vw; }
+.rn-fehlt-titel { font-family: var(--font-serif); font-size: 17px; color: #e0c878; margin-bottom: 8px; }
+.rn-fehlt-sub { font-size: 12px; color: #a89877; margin-bottom: 8px; }
+.rn-fehlt-liste { font-size: 13px; line-height: 1.7; }
+.rn-fehlt-zu { font-size: 11px; color: #7d7160; margin-top: 14px; font-style: italic; }
+
+@media (max-width: 430px) {
+  .rn-kat { font-size: 9px; letter-spacing: .08em; }
+  .rn-wname { font-size: 8.5px; }
+  .rn-weff { font-size: 7.5px; }
+}
+
+/* Rune im Pack-Reveal: Stein auf dunklem Grund, damit er sich von den Karten abhebt */
+.rune-mini .mini-card-img { background: radial-gradient(circle at 50% 40%, #241d15, #100d09 70%); }
+.rune-mini .mini-rarity { color: #c5a55a !important; letter-spacing: .12em; text-transform: uppercase; font-size: 9px; }
+
+/* ---- Kartenrahmen ---- */
+.rn-zaehler { text-align: center; font-size: 11px; letter-spacing: .10em; text-transform: uppercase;
+              color: #a89877; margin: -6px 0 14px; }
+.rahmen-box { position: relative; width: 100%; aspect-ratio: 576 / 1024; overflow: hidden;
+              border-radius: 6px; background: #14110d; }
+.rahmen-box img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rahmen-auflage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill;
+                  pointer-events: none; }
+.rahmen-leer { display: grid; place-items: center; height: 100%; color: #6b6154; font-size: 28px; }
+.rahmen-vorschau { width: 132px; box-shadow: 0 6px 18px rgba(0,0,0,.55); }
+.rahmen-vorschau.gefasst { box-shadow: 0 0 16px rgba(197,165,90,.45), 0 6px 18px rgba(0,0,0,.55); }
+.rahmen-locked { opacity: .5; }
+.rahmen-kachel { width: 100%; margin: auto; }
+  /* RUNEN-ENDE */
 </style>
 
 <style>
@@ -3252,6 +3408,14 @@ body{
 </div>
 
 <!-- ==================== SCREEN: ORDEN ==================== -->
+<div class="screen" id="screen-runen">
+  <div class="rn-bg">
+    <div class="rn-titel">Runenkammer</div>
+    <div class="rn-zier"><i></i><span>&#10022;</span><i></i></div>
+    <div id="runenInhalt"></div>
+  </div>
+</div>
+
 <div class="screen" id="screen-achievements">
   <div class="ach-header">
     <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:22px;height:22px;vertical-align:-4px;margin-right:7px"><path d="M8 21h8M12 17v4M17 4H7v6a5 5 0 0 0 10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Meine Orden</h2>
@@ -3575,6 +3739,11 @@ body{
         <button class="btn-primary btn-small" id="detailTradeBtn2" onclick="executeTrade2zu1()" style="display:none;margin-top:6px;width:100%;"></button>
         <p class="trade-info" id="detailTradeInfo" style="font-size:12px;color:var(--dark-light);margin-top:4px;"></p>
               </div>
+              <div id="detailRahmen" style="display:none;margin-top:10px;">
+                <div id="detailRahmenBild" style="display:flex;justify-content:center;margin-bottom:8px;"></div>
+                <button class="btn-primary btn-small" id="detailRahmenBtn" onclick="rahmenFassenAusDetail()"></button>
+                <p class="trade-info" id="detailRahmenInfo" style="font-size:12px;color:var(--dark-light);margin-top:4px;"></p>
+              </div>
               <div id="detailTradeOffer" style="display:none;margin-top:8px;">
                 <button class="btn-primary" onclick="openCreateTradeModal(document.getElementById('cardDetailOverlay').dataset.cardId)" style="width:100%;font-size:13px;">🔄 Zum Tausch anbieten</button>
               </div>
@@ -3655,6 +3824,8 @@ body{
 </div>
 
 <!-- ==================== BOTTOM NAV ==================== -->
+<div id="rnSchmiede"></div>
+
 <div class="bottom-nav" id="bottomNav">
   <button class="nav-item active" data-screen="dashboard" onclick="navigateTo('dashboard')">
     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>
@@ -3679,6 +3850,10 @@ body{
   <button class="nav-item" data-screen="potions" onclick="navigateTo('potions')">
     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3h6M10 3v5.5L5.5 16a3 3 0 0 0 2.6 4.5h7.8A3 3 0 0 0 18.5 16L14 8.5V3M7.5 14h9"/></svg></span>
     <span>Tränke</span>
+  </button>
+  <button class="nav-item" data-screen="runen" onclick="navigateTo('runen')">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l4 6-4 3-4-3zM7 11l5 4-5 4-2-4zM17 11l2 4-2 4-5-4z"/></svg></span>
+    <span>Runen</span>
   </button>
   <button class="nav-item" data-screen="achievements" onclick="navigateTo('achievements')">
     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 21h8M12 17v4M17 4H7v6a5 5 0 0 0 10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></span>
@@ -4991,12 +5166,14 @@ function renderWeekChallenge() {
   const wc = getWeekChallenge();
   const box = document.getElementById('weekChallenge');
   if (!box) return;
-  const pct = Math.min(100, Math.round((wc.count / wc.target) * 100));
+  /* Runen: Haussegen */
+  const rnZiel = runenZielWert(wc);
+  const pct = Math.min(100, Math.round((wc.count / rnZiel) * 100));
   document.getElementById('wcFill').style.width = pct + '%';
-  document.getElementById('wcStatus').textContent = `${wc.count}/${wc.target}`;
+  document.getElementById('wcStatus').textContent = `${wc.count}/${rnZiel}`;
   setRing('ringQuest', 'ringQuestPct', pct);
   const qSub = document.getElementById('ringQuestSub');
-  if (qSub) qSub.textContent = `${wc.count}/${wc.target}`;
+  if (qSub) qSub.textContent = `${wc.count}/${rnZiel}`;
   const hint = document.getElementById('wcHint');
   // Einlöse-Status des aktuellen Profils
   let claimed = false;
@@ -5015,7 +5192,7 @@ function renderWeekChallenge() {
     box.classList.add('done');
     hint.textContent = '✅ Dein Band-Pack ist eingelöst! Nächste Woche geht es weiter!';
   } else {
-    hint.textContent = `Noch ${wc.target - wc.count} Aufgaben bis zum Familien-Pack für alle! 🎁`;
+    hint.textContent = `Noch ${Math.max(0, rnZiel - wc.count)} Aufgaben bis zum Familien-Pack für alle! 🎁`;
   }
 }
 
@@ -5087,6 +5264,9 @@ function openBandPack(bandIdx) {
   }
   const drawn = [];
   for (let i = 0; i < CARDS_PER_PACK; i++) {
+    /* Runenwurf im Band-Pack */
+    const rnId2 = runeWuerfeln(prof);
+    if (rnId2) { drawn.push({ istRune: true, rune: rnId2 }); continue; }
     const garantiertSelten = erleuchtungAktiv && i === 0;
     const rarity = garantiertSelten ? 'rare' : rollRarity(false);
     // Das Band-Pack bleibt beim gewählten Band; Relikte bleiben wie bisher möglich.
@@ -5099,7 +5279,7 @@ function openBandPack(bandIdx) {
   }
 
   // Sonder-Packs: 3 verschiedene Seltenheiten oder 3 seltene Karten
-  const gezogeneRaritaeten = drawn.map(c => c.rarity);
+  const gezogeneRaritaeten = drawn.filter(c => !c.istRune).map(c => c.rarity).filter(Boolean);
   if (new Set(gezogeneRaritaeten).size >= 3) prof.packTriRarities = 1;
   if (gezogeneRaritaeten.filter(r => r === 'rare').length >= 3) prof.packsWith3Rare = 1;
   gibPackZutat(prof, drawn);
@@ -5233,6 +5413,9 @@ function navigateTo(screen) {
   } else if (screen === 'album') {
     document.getElementById('screen-album').classList.add('active');
     renderSicher(renderAlbum, 'album');
+  } else if (screen === 'runen') {
+    document.getElementById('screen-runen').classList.add('active');
+    renderRunenkammer();
   } else if (screen === 'achievements') {
     document.getElementById('screen-achievements').classList.add('active');
     renderSicher(renderAchievements, 'achievements');
@@ -6214,6 +6397,15 @@ function braueTrankAusfuehren(id) {
     prof.cards[zid] = (prof.cards[zid] || 0) - rezept[zid];
     if (prof.cards[zid] <= 0) delete prof.cards[zid];
   });
+  /* Runen: Kesselbund */
+  if (Math.random() < runenKesselbundChance(prof)) {
+    const rnZut = Object.keys(rezept);
+    if (rnZut.length) {
+      const zurueck = rnZut[Math.floor(Math.random() * rnZut.length)];
+      prof.cards[zurueck] = (prof.cards[zurueck] || 0) + 1;
+      window.__rnZutatZurueck = (getCardById(zurueck) || {}).name || zurueck;
+    }
+  }
   traenkeVon(prof)[id] = (traenkeVon(prof)[id] || 0) + 1;
   prof.brews = prof.brews || {};                 // Zähler für die Tränke-Orden
   prof.brews[id] = (prof.brews[id] || 0) + 1;
@@ -6861,7 +7053,7 @@ function completeTask(label) {
   // Familien-Wochenchallenge: jede Aufgabe zählt (auch Erwachsene)
   const wc = getWeekChallenge();
   wc.count++;
-  if (wc.count >= wc.target && !wc.rewarded) {
+  if (wc.count >= runenZielWert(wc) && !wc.rewarded) {
     wc.rewarded = true;
     // Kein automatisches Pack – jedes Familienmitglied löst selbst per Klick ein
     familyPackAwarded = true;
@@ -6875,7 +7067,9 @@ function completeTask(label) {
       if (prof.lastInstrumentDate === yesterday) {
         prof.instrumentStreak = (prof.instrumentStreak || 0) + 1;
       } else {
-        prof.instrumentStreak = 1;
+        /* Runen: Frostwall */
+        const rnVerziehen = runenFrostwallPruefen(prof, today);
+        prof.instrumentStreak = rnVerziehen ? (prof.instrumentStreak || 0) + 1 : 1;
       }
       prof.lastInstrumentDate = today;
 
@@ -7042,6 +7236,9 @@ function openPack() {
   const anzahlKarten  = CARDS_PER_PACK + (fuelleAktiv ? 1 : 0) - (sucherBandId ? 1 : 0);
 
   for (let i = 0; i < anzahlKarten; i++) {
+    /* Runenwurf im Pack */
+    const rnId = runeWuerfeln(prof);
+    if (rnId) { currentPackCards.push({ istRune: true, rune: rnId }); continue; }
     const rarity = erleuchtungAktiv && i === 0 ? 'rare' : rollRarity(isBonus || felixAktiv);
     const pool = CARD_DB.filter(c => c.rarity === rarity && cardErhaeltlich(c, prof));
     if (pool.length === 0) continue;
@@ -7051,6 +7248,16 @@ function openPack() {
     prof.cards[card.id] = (prof.cards[card.id] || 0) + 1;
   }
 
+  /* Runen: Sonnenfeuer */
+  if (Math.random() < runenSonnenfeuerChance(prof)) {
+    const rnRar = rollRarity(isBonus || felixAktiv);
+    const rnPool = CARD_DB.filter(c => c.rarity === rnRar && cardErhaeltlich(c, prof));
+    if (rnPool.length > 0) {
+      const rnKarte = rnPool[Math.floor(Math.random() * rnPool.length)];
+      currentPackCards.push({ ...rnKarte, isNew: !prof.cards[rnKarte.id] });
+      prof.cards[rnKarte.id] = (prof.cards[rnKarte.id] || 0) + 1;
+    }
+  }
   // Trank des Suchers: zusaetzlich 1 garantierte Karte aus dem gewaehlten Album
   if (sucherBandId) {
     const band = ALBUM_BANDS.find(b => b.id === sucherBandId);
@@ -7070,7 +7277,8 @@ function openPack() {
   if (erleuchtungAktiv) delete aktiv.erleuchtung;
   if (sucherBandId) delete aktiv.sucher;
   // Sonder-Packs: 3 verschiedene Seltenheiten oder 3 seltene Karten
-  const gezogeneRaritaeten = currentPackCards.map(c => c.rarity);
+  /* Runen: ohne Raritaet */
+  const gezogeneRaritaeten = currentPackCards.filter(c => !c.istRune).map(c => c.rarity).filter(Boolean);
   if (new Set(gezogeneRaritaeten).size >= 3) prof.packTriRarities = 1;
   if (gezogeneRaritaeten.filter(r => r === 'rare').length >= 3) prof.packsWith3Rare = 1;
   // Zutat zählt nicht für die Sonder-Pack-Orden.
@@ -7276,6 +7484,17 @@ function renderRevealedCards() {
   const revealProf = currentProfile ? getProfile(currentProfile) : null;
 
   currentPackCards.forEach(card => {
+    /* Runen-Kachel im Reveal */
+    if (card.istRune) {
+      const rd = document.createElement('div');
+      rd.className = 'mini-card rune-mini';
+      rd.innerHTML = '<div class="mini-card-img"><img src="runen/3d/astra/gross/V2-' + card.rune + '.jpg" alt=""></div>'
+        + '<div class="mini-card-info"><div class="mini-name">' + (RUNEN_NAMEN[card.rune] || 'Rune') + '</div>'
+        + '<div class="mini-rarity" style="color:#c5a55a">Rune</div></div>';
+      rd.onclick = function () { navigateTo('runen'); };
+      container.appendChild(rd);
+      return;
+    }
     const div = document.createElement('div');
     div.className = 'mini-card rarity-' + card.rarity + getEffectClass(card.rarity);
     const rvid = cardVideoSrc(card.id, revealProf);
@@ -7445,13 +7664,16 @@ function renderCollection(filter) {
     const effectHTML = getEffectHTML(card.rarity);
     // Bewegte Bilder: animierte Karten (Relikte nach Upgrade, Belohnungen) als Video
     const vid = card.count > 0 ? animatedVideoSrc(card.id, prof) : null;
+    /* Runen: Rahmen in der Sammlung */
     div.innerHTML = effectHTML + `
       <div class="collection-card-img">
-        ${card.count > 0
-          ? (vid
-              ? `<video src="${vid}" autoplay loop muted playsinline></video>`
-              : (hasImage ? `<img src="${card.image}" alt="${card.name}" loading="lazy">` : getCardEmoji(card)))
-          : '❓'}
+        ${card.count > 0 && rahmenGefasst(prof, card.id)
+          ? rahmenVorschauHTML(card.id, 'rahmen-kachel')
+          : (card.count > 0
+              ? (vid
+                  ? `<video src="${vid}" autoplay loop muted playsinline"></video>`
+                  : (hasImage ? `<img src="${card.image}" alt="${card.name}" loading="lazy">` : getCardEmoji(card)))
+              : '❓')}
       </div>
       <div class="collection-card-name">${card.name}</div>
       ${card.count > 0 ? `<div class="count-badge">${card.count}</div>` : ''}
@@ -7648,6 +7870,13 @@ function buildAlbumSubPage(band, prof) {
       slot.innerHTML = vid
         ? `<video src="${vid}" autoplay loop muted playsinline></video>`
         : `<img src="${card.image}" alt="${card.name}" loading="lazy">`;
+        /* Runen: Rahmen im Album */
+        if (rahmenGefasst(prof, card.id)) {
+          const fr = document.createElement('img');
+          fr.className = 'rahmen-auflage';
+          fr.src = rahmenBild(rahmenStufeFuer(card));
+          slot.appendChild(fr);
+        }
       if (albumShowCounts && owned[id] > 1) {
         const badge = document.createElement('span');
         badge.className = 'album-count';
@@ -7763,6 +7992,13 @@ function renderAlbumBand() {
         slot.innerHTML = vid
           ? `<video src="${vid}" autoplay loop muted playsinline></video>`
           : `<img src="${card.image}" alt="${card.name}" loading="lazy">`;
+        /* Runen: Rahmen im Album */
+        if (rahmenGefasst(prof, card.id)) {
+          const fr = document.createElement('img');
+          fr.className = 'rahmen-auflage';
+          fr.src = rahmenBild(rahmenStufeFuer(card));
+          slot.appendChild(fr);
+        }
         // Anzahl-Badge oben links, wenn mehrfach besessen und Toggle aktiv
         if (albumShowCounts && owned[s.id] > 1) {
           const badge = document.createElement('span');
@@ -8496,6 +8732,30 @@ function showCardDetail(cardId) {
     }
   }
   
+  /* Runen: Rahmen im Detail */
+  const rnStufe = rahmenStufeFuer(card);
+  const rnDiv = document.getElementById('detailRahmen');
+  if (rnStufe && count > 0 && !isRewardCard) {
+    const rnRune = rahmenRuneFuer(cardId);
+    const rnGefasst = rahmenGefasst(prof, cardId);
+    const rnHaben = runeAnzahl(prof, rnRune || '');
+    const rnName = RUNEN_NAMEN[rnRune] || '—';
+    document.getElementById('detailRahmenBild').innerHTML =
+      rahmenVorschauHTML(cardId, 'rahmen-vorschau' + (rnGefasst ? ' gefasst' : ''));
+    const rnBtn = document.getElementById('detailRahmenBtn');
+    rnBtn.textContent = rnGefasst ? '✓ Rahmen gefasst'
+                                   : 'Rahmen fassen · 1× ' + rnName;
+    rnBtn.disabled = rnGefasst || rnHaben < 1;
+    rnBtn.className = 'btn-primary btn-small' + (rnGefasst || rnHaben >= 1 ? '' : ' rahmen-locked');
+    document.getElementById('detailRahmenInfo').textContent = rnGefasst
+      ? 'Dieser Rahmen bleibt für immer. Gefasste Karten: ' + rahmenAnzahl(prof) + '/' + rahmenGesamt()
+      : (rnHaben < 1
+          ? 'Es fehlt 1× ' + rnName + ' — du hast ' + rnHaben + '.'
+          : rnHaben + '× ' + rnName + ' im Vorrat · gefasste Karten: ' + rahmenAnzahl(prof) + '/' + rahmenGesamt());
+    rnDiv.style.display = 'block';
+  } else {
+    rnDiv.style.display = 'none';
+  }
   // Trade offer button (for any owned card – NICHT für Belohnungskarten)
   const tradeOfferDiv = document.getElementById('detailTradeOffer');
   if (count > 0 && currentProfile && !isRewardCard) {
@@ -9853,7 +10113,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v122';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v123';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -10504,6 +10764,518 @@ function muffZutat(id) {
   }, 1500);
 }
 
+// RUNEN-START
+/* ============================================================
+   RUNEN — Sammelmechanik, Kammer, Schmiede
+   Quelle: runen/app-runen.js  ·  eingebacken von runen/_install_runen.py
+   Nicht direkt in index.html editieren.
+   ============================================================ */
+
+var RUNEN_IDS = ['fehu', 'uruz', 'thurisaz', 'ansuz', 'raidho', 'kaunan',
+                 'gebo', 'wunjo', 'hagalaz', 'naudhiz', 'isa', 'jera'];
+var RUNEN_NAMEN = { fehu: 'Fehu', uruz: 'Uruz', thurisaz: 'Thurisaz', ansuz: 'Ansuz',
+                    raidho: 'Raidho', kaunan: 'Kaunan', gebo: 'Gebo', wunjo: 'Wunjo',
+                    hagalaz: 'Hagalaz', naudhiz: 'Naudhiz', isa: 'Isa', jera: 'Jera' };
+// Fundpyramide (Gewicht in Prozent, wenn eine Rune faellt)
+var RUNEN_GEW = [25, 20, 14, 11, 8, 6, 5, 4, 3, 2, 1.5, 0.5];
+var RUNE_CHANCE = 0.12;                 // je Kartenplatz
+
+// Runenwoerter: kat = Kategorie, stufe 1..3, runen = Rezept
+var RUNEN_WOERTER = [
+  { id: 'sonnenfeuer-1', kat: 'sonnenfeuer', stufe: 1, name: 'Sonnenfeuer I',
+    text: 'Jedes zehnte Bündel gibt eine Karte mehr her.', runen: ['fehu', 'uruz', 'kaunan'] },
+  { id: 'sonnenfeuer-2', kat: 'sonnenfeuer', stufe: 2, name: 'Sonnenfeuer II',
+    text: 'Jedes fünfte Bündel gibt eine Karte mehr her.', runen: ['ansuz', 'raidho', 'wunjo'] },
+  { id: 'sonnenfeuer-3', kat: 'sonnenfeuer', stufe: 3, name: 'Sonnenfeuer III',
+    text: 'Fast jedes dritte Bündel gibt eine Karte mehr her.', runen: ['naudhiz', 'fehu', 'gebo'] },
+  { id: 'frostwall-1', kat: 'frostwall', stufe: 1, name: 'Frostwall I',
+    text: 'Ein Ausfall je Woche bleibt ungezählt.', runen: ['thurisaz', 'kaunan'] },
+  { id: 'frostwall-2', kat: 'frostwall', stufe: 2, name: 'Frostwall II',
+    text: 'Ein Ausfall alle fünf Tage bleibt ungezählt.', runen: ['ansuz', 'gebo', 'wunjo'] },
+  { id: 'frostwall-3', kat: 'frostwall', stufe: 3, name: 'Frostwall III',
+    text: 'Ein Ausfall alle vier Tage bleibt ungezählt.', runen: ['isa', 'thurisaz', 'wunjo'] },
+  { id: 'kesselbund-1', kat: 'kesselbund', stufe: 1, name: 'Kesselbund I',
+    text: 'Jede vierte Zutat kehrt in den Kessel zurück.', runen: ['uruz', 'fehu', 'thurisaz'] },
+  { id: 'kesselbund-2', kat: 'kesselbund', stufe: 2, name: 'Kesselbund II',
+    text: 'Fast jede zweite Zutat kehrt zurück.', runen: ['raidho', 'kaunan', 'gebo'] },
+  { id: 'kesselbund-3', kat: 'kesselbund', stufe: 3, name: 'Kesselbund III',
+    text: 'Zwei von drei Zutaten kehren zurück.', runen: ['hagalaz', 'uruz', 'fehu'] },
+  { id: 'haussegen-1', kat: 'haussegen', stufe: 1, name: 'Haussegen I',
+    text: 'Die Wochenaufgabe der Familie verlangt eine Aufgabe weniger.', runen: ['kaunan', 'gebo', 'wunjo'] },
+  { id: 'haussegen-2', kat: 'haussegen', stufe: 2, name: 'Haussegen II',
+    text: 'Die Wochenaufgabe der Familie verlangt zwei Aufgaben weniger.', runen: ['isa', 'jera', 'gebo'] }
+];
+var RUNEN_KATEGORIEN = [['sonnenfeuer', 'Sonnenfeuer'], ['frostwall', 'Frostwall'],
+                        ['kesselbund', 'Kesselbund'], ['haussegen', 'Haussegen']];
+
+var RUNEN_GLYPH = {"fehu": "M35 10 L35 90 M35 36 L70 20 M35 62 L70 46", "uruz": "M35 10 L35 90 M65 10 L65 62 L52 86 L42 92", "thurisaz": "M35 8 L35 92 M35 30 L68 50 L35 70", "ansuz": "M32 10 L32 90 M32 16 L68 34 M32 44 L68 62", "raidho": "M35 10 L35 90 M35 10 L64 26 L35 44 M36 32 L68 82", "kaunan": "M66 10 L34 50 L66 90", "gebo": "M36 10 L64 90 M64 10 L36 90", "wunjo": "M35 10 L35 90 M35 12 L66 32 L35 52", "hagalaz": "M36 10 L36 90 M64 10 L64 90 M36 50 L64 50", "naudhiz": "M36 10 L36 90 M64 10 L36 50", "isa": "M50 10 L50 90", "jera": "M28 26 L60 50 L28 74 M72 26 L40 50 L72 74"};      // Pfade der Einzelrunen (0..100)
+var RUNEN_POS = {"sonnenfeuer-1": [[0.4045, 0.1846, 0.6424, 0.3984], [0.3733, 0.3984, 0.6059, 0.6123], [0.3854, 0.6123, 0.6094, 0.8271]], "sonnenfeuer-2": [[0.3924, 0.1846, 0.6302, 0.3984], [0.3733, 0.3984, 0.6059, 0.6104], [0.3941, 0.6152, 0.5851, 0.8262]], "sonnenfeuer-3": [[0.4045, 0.1846, 0.5833, 0.3984], [0.3733, 0.3984, 0.6024, 0.6104], [0.3715, 0.6152, 0.5729, 0.8262]], "frostwall-1": [[0.401, 0.2695, 0.592, 0.4961], [0.3872, 0.4961, 0.5972, 0.7227]], "frostwall-2": [[0.3924, 0.1846, 0.6302, 0.3984], [0.3681, 0.3984, 0.6059, 0.6113], [0.3941, 0.6152, 0.5851, 0.8262]], "frostwall-3": [[0.4149, 0.1855, 0.5729, 0.3984], [0.3976, 0.3984, 0.5885, 0.6123], [0.3941, 0.6123, 0.5851, 0.8262]], "kesselbund-1": [[0.4045, 0.1846, 0.6076, 0.4004], [0.3733, 0.4004, 0.6024, 0.6162], [0.3924, 0.6162, 0.5833, 0.833]], "kesselbund-2": [[0.4045, 0.1846, 0.6215, 0.3926], [0.3889, 0.4023, 0.6163, 0.6113], [0.3715, 0.6162, 0.5729, 0.8262]], "kesselbund-3": [[0.4045, 0.1846, 0.6337, 0.3984], [0.3733, 0.3984, 0.6059, 0.6123], [0.3941, 0.6123, 0.599, 0.8262]], "haussegen-1": [[0.4062, 0.1865, 0.6337, 0.3887], [0.4097, 0.4082, 0.6024, 0.6084], [0.4045, 0.6084, 0.5729, 0.8193]], "haussegen-2": [[0.434, 0.1914, 0.5642, 0.3926], [0.3681, 0.4014, 0.6024, 0.5918], [0.4045, 0.6221, 0.5608, 0.8203]]};           // Gravurlage je Wortstein (Anteile der Flaeche)
+
+/* ---------- Vorrat ---------- */
+function runenVorrat(prof) { if (!prof.runen) prof.runen = {}; return prof.runen; }
+function runeAnzahl(prof, id) { return runenVorrat(prof)[id] || 0; }
+function runeGeben(prof, id) { var r = runenVorrat(prof); r[id] = (r[id] || 0) + 1; }
+function runenWert(id) { return Math.pow(2, RUNEN_IDS.indexOf(id)); }
+function runeZufallsId() {
+  var s = 0, i;
+  for (i = 0; i < RUNEN_GEW.length; i++) s += RUNEN_GEW[i];
+  var r = Math.random() * s, a = 0;
+  for (i = 0; i < RUNEN_GEW.length; i++) { a += RUNEN_GEW[i]; if (r < a) return RUNEN_IDS[i]; }
+  return RUNEN_IDS[0];
+}
+// Wird vom Pack-Aufruf benutzt: gibt es eine Rune statt einer Karte?
+function runeWuerfeln(prof) {
+  if (Math.random() >= RUNE_CHANCE) return null;
+  var id = runeZufallsId();
+  runeGeben(prof, id);
+  return id;
+}
+
+/* ---------- Runenwoerter ---------- */
+function runenWoerterVon(prof) { if (!prof.runenWoerter) prof.runenWoerter = {}; return prof.runenWoerter; }
+function runenAktivVon(prof) { if (!prof.runenAktiv) prof.runenAktiv = {}; return prof.runenAktiv; }
+function runenWortGeschmiedet(prof, id) { return !!runenWoerterVon(prof)[id]; }
+function runenStufe(prof, kat) { return runenAktivVon(prof)[kat] || 0; }
+function runenWortDef(id) {
+  for (var i = 0; i < RUNEN_WOERTER.length; i++) if (RUNEN_WOERTER[i].id === id) return RUNEN_WOERTER[i];
+  return null;
+}
+// Rezept bezahlbar?
+function runenRezeptPasst(prof, def) {
+  var braucht = {}, i, r;
+  for (i = 0; i < def.runen.length; i++) braucht[def.runen[i]] = (braucht[def.runen[i]] || 0) + 1;
+  for (r in braucht) if (runeAnzahl(prof, r) < braucht[r]) return false;
+  return true;
+}
+function runenRezeptBezahlen(prof, def) {
+  for (var i = 0; i < def.runen.length; i++) {
+    var r = def.runen[i];
+    runenVorrat(prof)[r] = (runenVorrat(prof)[r] || 0) - 1;
+    if (runenVorrat(prof)[r] <= 0) delete runenVorrat(prof)[r];
+  }
+}
+
+/* ---------- Effekte (werden von der App abgefragt) ---------- */
+// Sonnenfeuer: Chance je Pack auf eine Extra-Karte (10/20/30 %)
+function runenSonnenfeuerChance(prof) {
+  var st = runenStufe(prof, 'sonnenfeuer');
+  return st === 1 ? 0.10 : st === 2 ? 0.20 : st === 3 ? 0.30 : 0;
+}
+// Kesselbund: Chance, dass nach dem Brauen eine Zutat zurueckkommt (25/45/65 %)
+function runenKesselbundChance(prof) {
+  var st = runenStufe(prof, 'kesselbund');
+  return st === 1 ? 0.25 : st === 2 ? 0.45 : st === 3 ? 0.65 : 0;
+}
+// Haussegen: Abzug auf das Wochenziel der Familie (1 bzw. 2 je Profil, Deckel 6)
+function runenHaussegenAbzug() {
+  var summe = 0;
+  for (var n in (data.profiles || {})) {
+    var p = data.profiles[n];
+    summe += runenStufe(p, 'haussegen') >= 2 ? 2 : (runenStufe(p, 'haussegen') === 1 ? 1 : 0);
+  }
+  return Math.min(6, summe);
+}
+
+/* ---------- Frostwall: einen Ausfall verzeihen ---------- */
+// Greift nur bei genau einem verpassten Tag (Luecke von 2 Tagen) und hoechstens
+// einmal je Abstand (7 / 5 / 4 Tage, je nach Stufe).
+function runenFrostwallPruefen(prof, today) {
+  var st = runenStufe(prof, 'frostwall');
+  if (!st) return false;
+  var abstand = st === 1 ? 7 : st === 2 ? 5 : 4;
+  var letzte = prof.lastInstrumentDate;
+  if (!letzte) return false;
+  var tage = Math.round((new Date(today + 'T12:00:00Z') - new Date(letzte + 'T12:00:00Z')) / 86400000);
+  if (tage !== 2) return false;                 // nur genau ein Ausfall
+  if (prof.runenFrostwallZuletzt) {
+    var seither = Math.round((new Date(today + 'T12:00:00Z') - new Date(prof.runenFrostwallZuletzt + 'T12:00:00Z')) / 86400000);
+    if (seither < abstand) return false;        // noch gesperrt
+  }
+  prof.runenFrostwallZuletzt = today;
+  return true;
+}
+
+/* ---------- Haussegen: wirksames Wochenziel ---------- */
+function runenZielWert(wc) {
+  var basis = (wc && wc.target) || 20;
+  return Math.max(1, basis - runenHaussegenAbzug());
+}
+
+/* ============================================================
+   KARTENRAHMEN (Fassen)
+   Jede Karte verlangt genau eine Rune; die Kartenraritaet bestimmt die
+   Rahmenstufe. Fassen verbraucht die Rune, der Rahmen bleibt fuer immer.
+   ============================================================ */
+var RAHMEN_RUNE = {"hp-001": "ansuz", "hp-002": "gebo", "hp-003": "gebo", "hp-004": "gebo", "hp-005": "raidho", "hp-006": "ansuz", "hp-007": "raidho", "hp-008": "ansuz", "hp-009": "ansuz", "hp-010": "ansuz", "hp-011": "ansuz", "hp-012": "fehu", "hp-013": "fehu", "hp-014": "fehu", "hp-015": "uruz", "hp-016": "fehu", "hp-017": "fehu", "hp-018": "uruz", "hp-019": "fehu", "hp-020": "fehu", "hp-021": "fehu", "hp-022": "uruz", "hp-023": "uruz", "hp-024": "fehu", "hp-025": "uruz", "hp-026": "thurisaz", "hp-027": "uruz", "hp-028": "fehu", "hp-029": "fehu", "hp-030": "fehu", "hp-031": "fehu", "hp-032": "fehu", "hp-033": "fehu", "hp-034": "fehu", "hp-035": "ansuz", "hp-036": "ansuz", "hp-037": "ansuz", "hp-038": "hagalaz", "hp-039": "wunjo", "hp-040": "kaunan", "hp-041": "raidho", "hp-042": "gebo", "hp-043": "fehu", "hp-044": "fehu", "hp-045": "thurisaz", "hp-046": "fehu", "hp-047": "kaunan", "hp-048": "uruz", "hp-049": "ansuz", "hp-050": "fehu", "hp-051": "fehu", "hp-052": "uruz", "hp-053": "wunjo", "hp-054": "fehu", "hp-055": "fehu", "hp-056": "uruz", "hp-057": "uruz", "hp-058": "raidho", "hp-059": "fehu", "hp-060": "uruz", "hp-061": "fehu", "hp-062": "fehu", "hp-063": "ansuz", "hp-064": "uruz", "hp-065": "ansuz", "hp-066": "fehu", "hp-067": "fehu", "hp-068": "raidho", "hp-069": "ansuz", "hp-070": "wunjo", "hp-071": "ansuz", "hp-072": "ansuz", "hp-073": "thurisaz", "hp-074": "ansuz", "hp-075": "fehu", "hp-076": "fehu", "hp-077": "thurisaz", "hp-078": "raidho", "hp-079": "ansuz", "hp-080": "thurisaz", "hp-081": "naudhiz", "hp-082": "naudhiz", "hp-083": "jera", "hp-084": "naudhiz", "hp-085": "ansuz", "hp-086": "ansuz", "hp-087": "fehu", "hp-088": "ansuz", "hp-089": "thurisaz", "hp-090": "thurisaz", "hp-091": "ansuz", "hp-092": "raidho", "hp-093": "uruz", "hp-094": "gebo", "hp-095": "ansuz", "hp-096": "ansuz", "hp-097": "fehu", "hp-098": "raidho", "hp-099": "ansuz", "hp-100": "ansuz", "hp-101": "fehu", "hp-109": "ansuz", "hp-110": "ansuz", "hp-111": "ansuz", "hp-112": "uruz", "hp-113": "ansuz", "hp-114": "uruz", "hp-115": "ansuz", "hp-116": "raidho", "hp-117": "fehu", "hp-118": "raidho", "hp-119": "gebo", "hp-120": "uruz", "hp-121": "fehu", "hp-122": "uruz", "hp-123": "fehu", "hp-124": "ansuz", "hp-126": "uruz", "hp-127": "raidho", "hp-128": "gebo", "hp-129": "uruz", "hp-130": "fehu", "hp-131": "thurisaz", "hp-132": "kaunan", "hp-133": "raidho", "hp-134": "kaunan", "hp-135": "fehu", "hp-136": "uruz", "hp-137": "fehu", "hp-139": "ansuz", "hp-140": "ansuz", "hp-141": "wunjo", "hp-142": "raidho", "hp-143": "uruz", "hp-144": "fehu", "hp-145": "thurisaz", "hp-146": "raidho", "hp-147": "thurisaz", "hp-148": "fehu", "hp-149": "ansuz", "hp-150": "fehu", "hp-151": "fehu", "hp-152": "hagalaz", "hp-153": "raidho", "hp-154": "uruz", "hp-155": "fehu", "hp-156": "fehu", "hp-157": "raidho", "hp-158": "ansuz", "hp-159": "fehu", "hp-160": "thurisaz", "hp-161": "thurisaz", "hp-162": "fehu", "hp-163": "fehu", "hp-164": "ansuz", "hp-165": "raidho", "hp-166": "ansuz", "hp-167": "kaunan", "hp-168": "gebo", "hp-169": "ansuz", "hp-170": "raidho", "hp-171": "ansuz", "hp-172": "fehu", "hp-173": "fehu", "hp-174": "fehu", "hp-175": "fehu", "hp-176": "raidho", "hp-177": "hagalaz", "hp-178": "wunjo", "hp-179": "uruz", "hp-180": "uruz", "hp-181": "fehu", "hp-182": "uruz", "hp-183": "fehu", "hp-184": "ansuz", "hp-185": "raidho", "hp-186": "ansuz", "hp-187": "kaunan", "hp-188": "gebo", "hp-189": "ansuz", "hp-190": "ansuz", "hp-191": "thurisaz", "hp-192": "gebo", "hp-193": "raidho", "hp-194": "raidho", "hp-195": "fehu", "hp-196": "uruz", "hp-197": "fehu", "hp-198": "uruz", "hp-199": "wunjo", "hp-200": "raidho", "hp-201": "ansuz", "hp-202": "raidho", "hp-203": "kaunan", "hp-204": "fehu", "hp-205": "uruz", "hp-206": "fehu", "hp-207": "uruz", "hp-208": "uruz", "hp-209": "naudhiz", "hp-210": "naudhiz", "hp-211": "naudhiz", "hp-212": "isa", "hp-213": "naudhiz", "hp-214": "jera", "hp-215": "isa", "hp-216": "isa", "hp-fun-001": "wunjo", "hp-fun-002": "gebo", "hp-fun-003": "gebo", "hp-fun-004": "ansuz", "hp-fun-005": "ansuz", "hp-fun-006": "ansuz", "hp-fun-007": "raidho", "hp-fun-008": "raidho", "hp-fun-009": "ansuz", "hp-fun-010": "raidho", "hp-fun-011": "uruz", "hp-fun-012": "fehu", "hp-fun-013": "fehu", "hp-fun-014": "uruz", "hp-fun-015": "fehu", "hp-fun-016": "uruz", "hp-fun-017": "fehu", "hp-fun-018": "fehu", "hp-fun-019": "kaunan", "hp-fun-020": "uruz", "hp-fun-021": "kaunan", "hp-fun-022": "raidho", "hp-fun-023": "raidho", "hp-fun-024": "fehu", "hp-fun-025": "fehu", "hp-fun-026": "fehu", "hp-fun-027": "thurisaz", "hp-fun-028": "fehu", "hp-fun-029": "ansuz", "hp-fun-030": "fehu", "hp-fun-031": "ansuz", "hp-fun-032": "ansuz", "hp-fun-033": "fehu", "hp-fun-034": "fehu", "hp-hal-001": "gebo", "hp-hal-002": "raidho", "hp-hal-003": "ansuz", "hp-hal-004": "ansuz", "hp-hal-005": "gebo", "hp-hal-006": "hagalaz", "hp-hal-007": "fehu", "hp-hal-008": "raidho", "hp-hal-009": "thurisaz", "hp-hal-010": "uruz", "hp-hal-011": "fehu", "hp-hal-012": "raidho", "hp-hal-013": "gebo", "hp-xmas-001": "gebo", "hp-xmas-002": "gebo", "hp-xmas-003": "ansuz", "hp-xmas-004": "ansuz", "hp-xmas-005": "fehu", "hp-xmas-006": "raidho", "hp-xmas-007": "thurisaz", "hp-xmas-008": "wunjo", "hp-xmas-009": "ansuz", "hp-xmas-010": "hagalaz", "hp-xmas-011": "raidho", "hp-xmas-012": "gebo", "hp-xmas-013": "fehu", "hp-xmas-014": "wunjo", "hp-xmas-015": "ansuz", "hp-xmas-016": "ansuz", "hp-xmas-017": "raidho", "hp-xmas-018": "fehu", "hp-xmas-019": "raidho", "hp-xmas-020": "fehu", "hp-xmas-021": "raidho", "hp-xmas-022": "uruz", "hp-xmas-023": "ansuz", "hp-xmas-024": "uruz", "hp-zut-001": "uruz", "hp-zut-002": "fehu", "hp-zut-003": "fehu", "hp-zut-004": "fehu", "hp-zut-005": "thurisaz", "hp-zut-006": "uruz"};          // Karte -> Rune, fest im Code
+var RAHMEN_STUFEN = { common: 1, rare: 2, legendary: 3, relikt: 4 };
+var RAHMEN_NAMEN = { 1: 'kalkstaub', 2: 'silber', 3: 'gold', 4: 'glasblau' };
+// Oeffnung je Rahmen: links, oben, Breite, Hoehe (Anteile der Rahmenflaeche)
+var RAHMEN_OEFFNUNG = { 1: [0.099, 0.058, 0.804, 0.886], 2: [0.109, 0.059, 0.786, 0.885],
+                        3: [0.135, 0.112, 0.731, 0.779], 4: [0.191, 0.095, 0.608, 0.783] };
+
+function rahmenStufeFuer(card) {
+  if (!card || card.zutat || !card.rarity) return 0;
+  return RAHMEN_STUFEN[card.rarity] || 0;
+}
+function rahmenBild(stufe) { return `runen/web/rahmen/rahmen-${stufe}-${RAHMEN_NAMEN[stufe]}.png`; }
+function rahmenRuneFuer(cardId) { return RAHMEN_RUNE[cardId] || null; }
+function rahmenVorrat(prof) { if (!prof.rahmen) prof.rahmen = {}; return prof.rahmen; }
+function rahmenGefasst(prof, cardId) { return !!rahmenVorrat(prof)[cardId]; }
+function rahmenAnzahl(prof) { return Object.keys(rahmenVorrat(prof)).length; }
+function rahmenGesamt() { return Object.keys(RAHMEN_RUNE).length; }
+
+// Vorschau: Karte liegt unter dem Rahmen, der Rahmen deckt den Rand ab.
+function rahmenVorschauHTML(cardId, klasse) {
+  var card = getCardById(cardId) || {};
+  var stufe = rahmenStufeFuer(card);
+  var bild = card.image ? `<img src="${card.image}" alt="">` : '<div class="rahmen-leer">♦</div>';
+  var auflage = stufe ? `<img class="rahmen-auflage" src="${rahmenBild(stufe)}" alt="">` : '';
+  return `<div class="rahmen-box ${klasse || ''}">${bild}${auflage}</div>`;
+}
+
+function rahmenFassen(cardId) {
+  var prof = getProfile(currentProfile);
+  if (!prof) return false;
+  var card = getCardById(cardId);
+  if (rahmenStufeFuer(card) === 0) return false;
+  if (rahmenGefasst(prof, cardId)) return false;
+  var rune = rahmenRuneFuer(cardId);
+  if (!rune || runeAnzahl(prof, rune) < 1) return false;
+  var r = runenVorrat(prof);
+  r[rune] = r[rune] - 1;
+  if (r[rune] <= 0) delete r[rune];
+  rahmenVorrat(prof)[cardId] = true;
+  save();
+  return true;
+}
+
+function rahmenFassenAusDetail() {
+  var ov = document.getElementById('cardDetailOverlay');
+  var cardId = ov && ov.dataset ? ov.dataset.cardId : null;
+  if (!cardId) return;
+  if (rahmenFassen(cardId)) {
+    showCardDetail(cardId);                 // Detail neu aufbauen
+    try { renderRunenkammer(); } catch (e) {}
+  }
+}
+
+/* ---------- Kammer-Oberflaeche ---------- */
+// Pfade bewusst mit Backticks: deploy.sh schreibt '.jpg' und ".jpg" zu .jpg um,
+// Backtick-Pfade bleiben unangetastet (die Runensteine sind transparente PNGs).
+function runenBild(id) { return `runen/web/V2-${id}.png`; }
+function runenWortBild(id) { return `runen/web/woerter/V2-${id}.png`; }
+var RUNEN_LEER = `runen/web/V2-leer.png`;
+
+function renderRunenkammer() {
+  var prof = getProfile(currentProfile);
+  if (!prof) return;
+  var box = document.getElementById('runenInhalt');
+  if (!box) return;
+
+  // 1) Vorrat: 12 Steine mit Zaehler
+  var html = '<div class="rn-zaehler">Gefasste Karten: ' + rahmenAnzahl(prof)
+           + ' / ' + rahmenGesamt() + '</div>'
+           + '<div class="rn-runen">';
+  for (var i = 0; i < RUNEN_IDS.length; i++) {
+    var id = RUNEN_IDS[i], n = runeAnzahl(prof, id);
+    html += '<div class="rn-rune' + (n ? '' : ' leer') + '" data-rune="' + id + '">'
+          + '<img src="' + runenBild(id) + '" alt="">'
+          + (n ? '<span class="rn-zahl">' + n + '</span>' : '')
+          + '<span class="rn-nm">' + RUNEN_NAMEN[id] + '</span></div>';
+  }
+  html += '</div>';
+
+  // 2) Woerter in vier Spalten
+  html += '<div class="rn-woerter">';
+  for (var k = 0; k < RUNEN_KATEGORIEN.length; k++) {
+    var kat = RUNEN_KATEGORIEN[k][0], titel = RUNEN_KATEGORIEN[k][1];
+    html += '<div class="rn-spalte"><div class="rn-kat">' + titel + '</div>';
+    var liste = RUNEN_WOERTER.filter(function (w) { return w.kat === kat; });
+    var aktivStufe = runenStufe(prof, kat);
+    for (var j = 0; j < liste.length; j++) {
+      var w = liste[j], geschmiedet = runenWortGeschmiedet(prof, w.id);
+      var zustand = (aktivStufe === w.stufe) ? 'aktiv' : (geschmiedet ? 'erworben' : 'offen');
+      var bild = geschmiedet ? runenWortBild(w.id) : RUNEN_LEER;
+      html += '<div class="rn-wort ' + zustand + '">'
+            + '<div class="rn-tile" data-wort="' + w.id + '"><img src="' + bild + '" alt=""></div>'
+            + '<div class="rn-wname">' + w.name + '</div>'
+            + '<div class="rn-weff">' + w.text + '</div></div>';
+    }
+    // vierte Spalte: dritte Kachel liegt unter Nebel
+    if (kat === 'haussegen') {
+      html += '<div class="rn-wort verhuellt"><div class="rn-tile">'
+            + '<img src="runen/3d/astra/V2-leer.jpg" alt="">'
+            + '<span class="rn-nebel n1"></span><span class="rn-nebel n2"></span>'
+            + '<span class="rn-nebel n3"></span></div></div>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+  runenKlickBinden();
+}
+
+function runenKlickBinden() {
+  var box = document.getElementById('runenInhalt');
+  if (!box) return;
+  box.querySelectorAll('.rn-rune[data-rune]').forEach(function (el) {
+    el.onclick = function (e) { e.stopPropagation(); runenAufwertungFeld(el); };
+  });
+  box.querySelectorAll('.rn-tile[data-wort]').forEach(function (el) {
+    el.onclick = function () { runenSchmiedeOeffnen(el.dataset.wort); };
+  });
+}
+
+/* ---------- 2:1-Aufwertung direkt am Stein ---------- */
+function runenAufwertungFeld(el) {
+  var alt = document.getElementById('rnAufw');
+  if (alt) { alt.remove(); if (alt._rune === el.dataset.rune) return; }
+  var prof = getProfile(currentProfile);
+  var id = el.dataset.rune, i = RUNEN_IDS.indexOf(id), naechste = RUNEN_IDS[i + 1];
+  if (!naechste || runeAnzahl(prof, id) < 2) return;
+
+  var box = document.createElement('div');
+  box.className = 'rn-aufw'; box.id = 'rnAufw'; box._rune = id;
+  box.innerHTML = '<img src="' + runenBild(id) + '" alt=""><span class="n">\u00d72</span>'
+                + '<span class="pfeil">\u2192</span>'
+                + '<img src="' + runenBild(naechste) + '" alt=""><span class="n">\u00d71</span>'
+                + '<span class="ok">\u2713</span>';
+  box.querySelector('.ok').onclick = function (ev) {
+    ev.stopPropagation();
+    var p = getProfile(currentProfile), r = runenVorrat(p);
+    if (runeAnzahl(p, id) < 2) { box.remove(); return; }
+    r[id] = r[id] - 2; if (r[id] <= 0) delete r[id];
+    r[naechste] = (r[naechste] || 0) + 1;
+    save();
+    box.remove();
+    renderRunenkammer();
+  };
+  document.body.appendChild(box);
+  var rr = el.getBoundingClientRect(), bb = box.getBoundingClientRect();
+  var left = rr.left + window.scrollX + rr.width / 2 - bb.width / 2;
+  left = Math.max(8, Math.min(left, window.innerWidth - bb.width - 8));
+  var top = rr.top + window.scrollY - bb.height - 8;
+  if (top < window.scrollY + 70) top = rr.bottom + window.scrollY + 8;
+  box.style.left = left + 'px';
+  box.style.top = top + 'px';
+}
+document.addEventListener('click', function () {
+  var a = document.getElementById('rnAufw');
+  if (a) a.remove();
+});
+
+/* ---------- Schmiede: Runen nachmalen ---------- */
+var rnLaeuft = false, rnAbbrechen = null;
+
+function runenSchmiedeOeffnen(wortId) {
+  if (rnLaeuft) return;
+  var def = runenWortDef(wortId);
+  if (!def) return;
+  var prof = getProfile(currentProfile);
+  if (!runenRezeptPasst(prof, def)) {
+    rnFehltHinweis(def);
+    return;
+  }
+  rnLaeuft = true;
+
+  var ov = document.getElementById('rnSchmiede');
+  ov.innerHTML = '';
+  ov.classList.add('an');
+
+  var box = document.createElement('div');
+  box.className = 'rn-sch';
+  box.innerHTML = '<img class="rn-sch-stein" src="runen/3d/astra/V2-leer.jpg" alt="">'
+                + '<div class="rn-glut"></div>'
+                + '<canvas class="rn-mal"></canvas>'
+                + '<img class="rn-sch-wort" src="' + runenWortBild(wortId) + '" alt="">'
+                + '<div class="rn-funken"></div>'
+                + '<div class="rn-sch-name">' + def.name + '</div>'
+                + '<div class="rn-hinweis">Fahre die Runen mit dem Finger nach</div>';
+  ov.appendChild(box);
+
+  var cv = box.querySelector('.rn-mal'), ctx = cv.getContext('2d');
+  var W = 200, H = 356, dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  var svgNS = 'http://www.w3.org/2000/svg';
+  function abtasten(d, schritt) {
+    var p = document.createElementNS(svgNS, 'path');
+    p.setAttribute('d', d);
+    var h = document.createElementNS(svgNS, 'svg');
+    h.setAttribute('width', '0'); h.setAttribute('height', '0');
+    h.style.position = 'absolute'; h.style.opacity = '0';
+    h.appendChild(p); document.body.appendChild(h);
+    var L = p.getTotalLength(), st = Math.max(1.5, schritt || L / 70), out = [];
+    for (var l = 0; l <= L; l += st) out.push(p.getPointAtLength(l));
+    h.remove();
+    return out;
+  }
+
+  var boxen = [], punkte = [], n = def.runen.length;
+  var ziel = RUNEN_POS[wortId] || null;
+  for (var i = 0; i < n; i++) {
+    var d = RUNEN_GLYPH[def.runen[i]];
+    var roh = abtasten(d, 2.5);
+    var ix0 = Infinity, iy0 = Infinity, ix1 = -Infinity, iy1 = -Infinity;
+    roh.forEach(function (q) {
+      if (q.x < ix0) ix0 = q.x; if (q.x > ix1) ix1 = q.x;
+      if (q.y < iy0) iy0 = q.y; if (q.y > iy1) iy1 = q.y;
+    });
+    var rx0, ry0, rx1, ry1;
+    if (ziel && ziel[i]) {
+      rx0 = ziel[i][0] * W; ry0 = ziel[i][1] * H; rx1 = ziel[i][2] * W; ry1 = ziel[i][3] * H;
+    } else {
+      var gh = H / (n + 1);
+      rx0 = W * 0.33; rx1 = W * 0.67; ry0 = gh * (i + 0.5); ry1 = gh * (i + 1.4);
+    }
+    var sc = Math.min((rx1 - rx0) / Math.max(1, ix1 - ix0), (ry1 - ry0) / Math.max(1, iy1 - iy0));
+    var tx = (rx0 + rx1) / 2 - ((ix0 + ix1) / 2) * sc;
+    var ty = (ry0 + ry1) / 2 - ((iy0 + iy1) / 2) * sc;
+    boxen.push({ d: d, tx: tx, ty: ty, s: sc });
+    roh.forEach(function (q) { punkte.push({ x: tx + q.x * sc, y: ty + q.y * sc, ok: false, g: i }); });
+  }
+
+  var striche = [], aktuell = null, gedeckt = 0, fertig = false, R_TOL = 10;
+  var jeRune = [], jeGesamt = [];
+  for (var g = 0; g < n; g++) { jeRune.push(0); jeGesamt.push(0); }
+  punkte.forEach(function (p) { jeGesamt[p.g]++; });
+
+  function zeichnen() {
+    ctx.clearRect(0, 0, W, H);
+    var q = gedeckt / punkte.length;
+    boxen.forEach(function (b) {
+      ctx.save();
+      ctx.translate(b.tx, b.ty); ctx.scale(b.s, b.s);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(226,220,204,' + (0.30 + 0.30 * q) + ')';
+      ctx.lineWidth = (2.2 + 1.0 * q) / b.s;
+      ctx.shadowColor = 'rgba(200,200,190,' + (0.10 + 0.30 * q) + ')';
+      ctx.shadowBlur = (4 + 10 * q) / b.s;
+      ctx.stroke(new Path2D(b.d));
+      ctx.restore();
+    });
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,226,164,.95)';
+    ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    striche.forEach(function (s) {
+      if (s.length < 2) return;
+      ctx.beginPath(); ctx.moveTo(s[0].x, s[0].y);
+      for (var i = 1; i < s.length; i++) ctx.lineTo(s[i].x, s[i].y);
+      ctx.stroke();
+    });
+  }
+
+  function punktAus(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  }
+  function abstandStrecke(px, py, a, b) {
+    var vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy;
+    var t = l2 ? ((px - a.x) * vx + (py - a.y) * vy) / l2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    var dx = px - (a.x + t * vx), dy = py - (a.y + t * vy);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function malen(e) {
+    var pt = punktAus(e), alt = aktuell.length ? aktuell[aktuell.length - 1] : pt;
+    aktuell.push(pt);
+    for (var i = 0; i < punkte.length; i++) {
+      var p = punkte[i];
+      if (p.ok) continue;
+      if (abstandStrecke(p.x, p.y, alt, pt) < R_TOL) { p.ok = true; gedeckt++; jeRune[p.g]++; }
+    }
+    var q = gedeckt / punkte.length;
+    box.querySelector('.rn-glut').style.opacity = 0.12 + 0.75 * q;
+    zeichnen();
+    var alle = true;
+    for (var g = 0; g < n; g++) {
+      var anteil = jeGesamt[g] ? (jeRune[g] / jeGesamt[g]) : 0;
+      if (anteil < 0.85) alle = false;
+    }
+    if (q >= 0.95 && alle && !fertig) { fertig = true; runenFertig(box, def, cv); }
+  }
+
+  cv.addEventListener('pointerdown', function (e) {
+    if (fertig) return;
+    e.preventDefault();
+    cv.setPointerCapture(e.pointerId);
+    aktuell = []; striche.push(aktuell);
+    var h = box.querySelector('.rn-hinweis'); if (h) h.classList.add('weg');
+    malen(e);
+  });
+  cv.addEventListener('pointermove', function (e) { if (aktuell && !fertig) { e.preventDefault(); malen(e); } });
+  cv.addEventListener('pointerup', function () { aktuell = null; });
+  cv.addEventListener('pointercancel', function () { aktuell = null; });
+
+  zeichnen();
+
+  rnAbbrechen = function () {
+    if (fertig) return;
+    ov.classList.remove('an'); ov.innerHTML = ''; rnLaeuft = false; rnAbbrechen = null;
+  };
+  ov.onclick = function (e) { if (e.target === ov) rnAbbrechen(); };
+}
+
+function runenFertig(box, def, cv) {
+  if (box.dataset.fertig === '1') return;      // doppeltes Schmieden verhindern
+  box.dataset.fertig = '1';
+  var prof = getProfile(currentProfile);
+  // Runen bezahlen und Wort eintragen
+  runenRezeptBezahlen(prof, def);
+  runenWoerterVon(prof)[def.id] = true;
+  var akt = runenAktivVon(prof);
+  if ((akt[def.kat] || 0) < def.stufe) akt[def.kat] = def.stufe;
+  save();
+
+  box.classList.add('fertig');
+  if (cv) cv.style.opacity = '0';
+  var f = box.querySelector('.rn-funken');
+  for (var i = 0; i < 18; i++) {
+    var s = document.createElement('span');
+    var a = Math.random() * Math.PI * 2, dd = 40 + Math.random() * 95;
+    s.style.setProperty('--dx', Math.cos(a) * dd + 'px');
+    s.style.setProperty('--dy', Math.sin(a) * dd + 'px');
+    s.style.animationDelay = (Math.random() * 0.3) + 's';
+    f.appendChild(s);
+  }
+  var b = document.createElement('div');
+  b.className = 'rn-blitz';
+  document.getElementById('rnSchmiede').appendChild(b);
+  requestAnimationFrame(function () { b.classList.add('an'); });
+  setTimeout(function () { b.remove(); }, 750);
+
+  setTimeout(runenSchmiedeSchliessen, 2600);
+}
+
+function runenSchmiedeSchliessen() {
+  var ov = document.getElementById('rnSchmiede');
+  if (!ov) return;
+  ov.classList.remove('an'); ov.innerHTML = '';
+  rnLaeuft = false; rnAbbrechen = null;
+  renderRunenkammer();
+  try { renderDashboard(); } catch (e) {}
+}
+
+function rnFehltHinweis(def) {
+  var prof = getProfile(currentProfile);
+  var fehlt = [], braucht = {}, i;
+  for (i = 0; i < def.runen.length; i++) braucht[def.runen[i]] = (braucht[def.runen[i]] || 0) + 1;
+  for (var r in braucht) {
+    var hab = runeAnzahl(prof, r);
+    if (hab < braucht[r]) fehlt.push(braucht[r] + '\u00d7 ' + RUNEN_NAMEN[r] + ' (du hast ' + hab + ')');
+  }
+  var ov = document.getElementById('rnSchmiede');
+  ov.innerHTML = '<div class="rn-fehlt"><div class="rn-fehlt-titel">' + def.name + '</div>'
+               + '<div class="rn-fehlt-sub">Es fehlen noch</div>'
+               + '<div class="rn-fehlt-liste">' + fehlt.join('<br>') + '</div>'
+               + '<div class="rn-fehlt-zu">Tippe daneben, um zu schließen</div></div>';
+  ov.classList.add('an');
+  ov.onclick = function (e) {
+    if (e.target === ov) { ov.classList.remove('an'); ov.innerHTML = ''; }
+  };
+}
+// RUNEN-ENDE
 </script>
 <!-- ==================== BRAU-SZENE (Zauberkessel) ==================== -->
 <div class="brau-szene" id="brauSzene">
