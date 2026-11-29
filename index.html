@@ -2794,6 +2794,23 @@ body{
 .rn-aufw .tw { margin-left: 8px; font-size: 15px; line-height: 1; color: #b99a5a; cursor: pointer;
                border-left: 1px solid rgba(197,165,90,.28); padding-left: 8px; }
 .rn-aufw .tw:hover { color: #e0c878; text-shadow: 0 0 8px rgba(197,165,90,.5); }
+/* Rezept eines Runenworts: vorhandene Runen hell, fehlende blass */
+.rn-rez { display: flex; gap: 6px; justify-content: center; align-items: center; margin: 3px 0 6px; }
+.rn-rez-rune { display: block; width: 25px; height: 42px; }
+.rn-rez-rune img { display: block; width: 100%; height: 100%; object-fit: contain;
+                   opacity: .42; filter: grayscale(.8) brightness(.72); }
+.rn-rez-rune.hat img { opacity: 1; filter: drop-shadow(0 0 6px rgba(197,165,90,.55)); }
+.rn-wort.offen .rn-rez-rune.hat img { opacity: .85; }
+
+/* Detailfenster: Inhalt ist gewachsen - Panel scrollt, statt aus dem Bild zu laufen */
+.card-detail-box {
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
   /* RUNEN-ENDE */
 </style>
 
@@ -10163,7 +10180,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v125';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v126';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -11084,9 +11101,18 @@ function renderRunenkammer() {
       var w = liste[j], geschmiedet = runenWortGeschmiedet(prof, w.id);
       var zustand = (aktivStufe === w.stufe) ? 'aktiv' : (geschmiedet ? 'erworben' : 'offen');
       var bild = geschmiedet ? runenWortBild(w.id) : RUNEN_LEER;
+      // Rezept: welche Runen dieses Wort verlangt und welche davon fehlen
+      var rez = '';
+      for (var q = 0; q < w.runen.length; q++) {
+        var rid = w.runen[q], hat = runeAnzahl(prof, rid) > 0;
+        rez += '<span class="rn-rez-rune' + (hat ? ' hat' : '') + '" title="'
+             + RUNEN_NAMEN[rid] + (hat ? ' \u2014 vorhanden' : ' \u2014 fehlt') + '">'
+             + '<img src="' + runenBild(rid) + '" alt="' + RUNEN_NAMEN[rid] + '"></span>';
+      }
       html += '<div class="rn-wort ' + zustand + '">'
             + '<div class="rn-tile" data-wort="' + w.id + '"><img src="' + bild + '" alt=""></div>'
             + '<div class="rn-wname">' + w.name + '</div>'
+            + '<div class="rn-rez">' + rez + '</div>'
             + '<div class="rn-weff">' + w.text + '</div></div>';
     }
     // vierte Spalte: dritte Kachel liegt unter Nebel
