@@ -4332,6 +4332,17 @@ function adventsAufgaben(prof) {
   const von = XMAS_SEASON.jahr + '-12-01', bis = XMAS_SEASON.jahr + '-12-24';
   return ((prof && prof.tasks) || []).filter(t => t && t.date >= von && t.date <= bis).length;
 }
+// Ein Licht pro vergangenem Tag: heute (Tag n) duerfen n Lichter brennen.
+// Alles, was fehlt, darf nachgeholt werden - mehr als ein Licht pro Tag aber nie.
+function adventsHeuteMoeglich(prof) {
+  const st = xmasState(prof);
+  const lichter = (st && st.jahr === XMAS_SEASON.jahr) ? (st.lichter || []) : [];
+  return Math.max(0, adventHeute() - lichter.length);
+}
+// Tatsaechlich entzuendbar: Tagesspielraum UND eine Aufgabe als Guthaben
+function adventsVerfuegbar(prof) {
+  return Math.min(adventsHeuteMoeglich(prof), adventsGuthaben(prof));
+}
 function adventsGuthaben(prof) {
   const st = xmasState(prof);
   const genutzt = (st && st.jahr === XMAS_SEASON.jahr) ? (st.lichter || []).length : 0;
@@ -4444,12 +4455,18 @@ function renderAdvent() {
   });
 
   const k = lichter.length;
-  const guthaben = adventsGuthaben(prof);
+  const moeglich = adventsHeuteMoeglich(prof);
+  const verfuegbar = adventsVerfuegbar(prof);
   const sub = document.getElementById('advSub');
   if (sub && !advSubTimer) {
-    if (guthaben <= 0) sub.textContent = k + ' von 24 brennen · eine Aufgabe erledigen, dann brennt die nächste Lampe';
-    else sub.textContent = k + ' von 24 brennen · ' + guthaben
-      + (guthaben === 1 ? ' Aufgabe übrig' : ' Aufgaben übrig') + ' · Lampe frei wählen';
+    if (verfuegbar > 0) {
+      sub.textContent = k + ' von 24 brennen · ' + verfuegbar
+        + (verfuegbar === 1 ? ' Lampe heute' : ' Lampen heute') + ' · frei wählen';
+    } else if (moeglich <= 0) {
+      sub.textContent = k + ' von 24 brennen · dein Licht für heute ist entzündet';
+    } else {
+      sub.textContent = k + ' von 24 brennen · erst eine Aufgabe erledigen, dann brennt ein Licht';
+    }
   }
   document.querySelectorAll('#advFensterGruppe .adv-fenster').forEach((f, i) => {
     f.classList.toggle('on', (i + 1) <= Math.round(k / 4));
@@ -4469,11 +4486,14 @@ function renderAdventEntry() {
   const guthaben = adventsGuthaben(prof);
   const sub = document.getElementById('adventEntrySub');
   if (!sub) return;
-  if (guthaben <= 0) {
-    sub.textContent = lichter.length + ' von 24 Lichtern · eine Aufgabe erledigen, dann brennt die nächste';
+  const verfuegbar = adventsVerfuegbar(prof);
+  if (verfuegbar > 0) {
+    sub.textContent = lichter.length + ' von 24 Lichtern · ' + verfuegbar
+      + (verfuegbar === 1 ? ' Lampe wartet auf dich' : ' Lampen warten auf dich');
+  } else if (adventsHeuteMoeglich(prof) <= 0) {
+    sub.textContent = lichter.length + ' von 24 Lichtern brennen · dein Licht für heute ist entzündet';
   } else {
-    sub.textContent = lichter.length + ' von 24 Lichtern · ' + guthaben
-      + (guthaben === 1 ? ' Aufgabe übrig' : ' Aufgaben übrig');
+    sub.textContent = lichter.length + ' von 24 Lichtern · eine Aufgabe erledigen, dann brennt ein Licht';
   }
 }
 
@@ -4499,7 +4519,12 @@ function adventLichtTippen(n) {
   }
   const karte = XMAS_LICHTER[n - 1];
   if (!karte) return;
-  // Eine Lampe kostet eine im Advent erledigte Aufgabe (Guthaben, nicht Tagespflicht)
+  // Ein Licht pro vergangenem Tag - nur Verpasstes darf nachgeholt werden.
+  if (adventsHeuteMoeglich(prof) <= 0) {
+    verweigern('Dein Licht für heute brennt schon');
+    return;
+  }
+  // Und jede Lampe kostet eine im Advent erledigte Aufgabe.
   if (adventsGuthaben(prof) <= 0) {
     verweigern('Für ein Licht fehlt noch eine erledigte Aufgabe');
     return;
@@ -10225,7 +10250,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v131';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v132';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
