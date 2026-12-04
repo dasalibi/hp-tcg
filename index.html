@@ -3297,8 +3297,6 @@ body{
   .xmas-guide.seite-rechts { right: 12px; bottom: 12px; animation: xgRechts 2.2s ease-in-out infinite; }
   .xmas-guide.seite-links  { left: 12px;  bottom: 12px; flex-direction: row-reverse; animation: xgLinks 2.2s ease-in-out infinite; }
   .xmas-guide.frei { position: fixed; z-index: 9000; animation: xgPuls 2.6s ease-in-out infinite; }
-  .xmas-guide.nick { animation: xgNick .45s ease-out; }
-  @keyframes xgNick { 0%,100% { transform: scale(1); } 35% { transform: scale(1.26); } 70% { transform: scale(.97); } }
   @keyframes xgRechts { 0%,100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
   @keyframes xgLinks  { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
   .xmas-guide .funk { position: absolute; width: 3px; height: 3px; border-radius: 50%;
@@ -4660,34 +4658,58 @@ function xmasWegWeisen(sx, sy, kartenId) {
   });
 }
 
-// Im Album: Richtung anzeigen - oder, wenn die Karte sichtbar ist, auf sie legen
+// Wegweiser im Album: der Stern fliegt bei jedem Seitenwechsel neu ein - von dort,
+// wo man herkam - und endet dort, wo es weitergeht. Karte sichtbar -> auf die Karte,
+// falsches Band -> auf den Reiter, falsche Seite -> auf den Blätter-Knopf.
+let xmasGuideAktiv = false, xmasGuideBand = null, xmasGuideSeite = null;
+
 function xmasGuideUpdate() {
   const area = document.getElementById('albumArea');
   if (!area) return;
   let g = document.getElementById('xmasGuide');
   const prof = currentProfile ? getProfile(currentProfile) : null;
-  const st = xmasState(prof);
+  const imAlbum = document.getElementById('screen-album')
+    && document.getElementById('screen-album').classList.contains('active');
   const offeneKarten = xmasOffen(prof);
-  const offen = offeneKarten.length > 0;
-  if (!offen) { if (g) g.remove(); return; }
-  const ab = xmasAblage(offeneKarten[0], prof);
-  if (!ab) { if (g) g.remove(); return; }
+  const ab = offeneKarten.length ? xmasAblage(offeneKarten[0], prof) : null;
+  if (!imAlbum || !ab) {
+    if (g) g.remove();
+    xmasGuideAktiv = false; xmasGuideBand = null; xmasGuideSeite = null;
+    return;
+  }
 
-  // Liegt die Folie schon auf dieser Seite? Dann legt sich der Stern darauf.
-  // Nur die SICHTBARE Seite zaehlt - die anderen Albumseiten liegen ebenfalls im DOM
+  // --- Woher fliegt der Stern ein? ---
+  const bandWechsel = (xmasGuideBand !== null && xmasGuideBand !== albumCurrentBand);
+  const seiteWechsel = (xmasGuideBand === albumCurrentBand && xmasGuideSeite !== null
+                        && xmasGuideSeite !== albumCurrentPage);
+  let start = null;
+  if (!xmasGuideAktiv) {
+    // Album gerade aufgeschlagen: der Stern kommt vom Album-Knopf
+    const nav = document.querySelector('.nav-item[data-screen="album"]');
+    const nr = nav ? nav.getBoundingClientRect() : null;
+    start = nr ? { x: nr.left + nr.width / 2, y: nr.top + nr.height / 2 }
+               : { x: window.innerWidth / 2, y: window.innerHeight - 40 };
+  } else if (bandWechsel || seiteWechsel) {
+    // von der Seite, die man gerade verlassen hat
+    const vorwaerts = bandWechsel ? (albumCurrentBand > xmasGuideBand)
+                                  : (albumCurrentPage > xmasGuideSeite);
+    start = { x: vorwaerts ? 6 : window.innerWidth - 6, y: window.innerHeight * 0.5 };
+  }
+  xmasGuideAktiv = true;
+  xmasGuideBand = albumCurrentBand;
+  xmasGuideSeite = albumCurrentPage;
+
+  // --- Wohin soll er? ---
+  // Liegt die Folie auf dieser Seite? Nur die SICHTBARE zaehlt.
   const ziel = xmasFolieElement();
   if (ziel) {
-    if (xmasGelandetFuer === offeneKarten[0]) { if (g) g.remove(); return; }  // schon gefuehrt
-    xmasLanden(g, ziel);
+    if (xmasGelandetFuer === offeneKarten[0]) { if (g) g.remove(); return; }   // schon gefuehrt
+    xmasLanden(g, ziel, start ? start.x : null, start ? start.y : null);
     return;
   }
 
   const seite = xmasSeiteFuer(ab);
-
-  let cls, frei = null;
-  // Der Stern setzt sich auf das Bedienelement, das weiterbringt:
-  // falsches Band -> Reiter des Zielbandes, falsche Seite -> Blätter-Knopf.
-  let zielEl = null;
+  let cls, frei = null, zielEl = null;
   if (albumCurrentBand !== ab.band) {
     zielEl = document.querySelectorAll('.album-tab')[ab.band] || null;
   } else if (albumCurrentPage !== seite) {
@@ -4708,51 +4730,32 @@ function xmasGuideUpdate() {
     cls = (albumCurrentPage < seite) ? 'seite-rechts' : 'seite-links';
   }
 
-  const vorher = g ? g.className.replace('xmas-guide', '').replace('wartet', '').replace('nick', '').trim() : '';
-  // Über dem Band-Reiter liegt der Stern ausserhalb des Album-Bereichs (sonst abgeschnitten)
+  // Ueber dem Band-Reiter liegt der Stern ausserhalb des Album-Bereichs (sonst abgeschnitten)
   const parent = frei ? document.body : area;
   if (g && g.parentElement !== parent) { g.remove(); g = null; }
   if (!g) { g = document.createElement('div'); g.id = 'xmasGuide'; parent.appendChild(g); }
   g.className = 'xmas-guide ' + cls;
   if (frei) {
-    g.style.left = (frei.vx - 37) + 'px';         // halbe Breite/Höhe: mittig über dem Reiter
+    g.style.left = (frei.vx - 37) + 'px';
     g.style.top = (frei.vy - 33) + 'px';
-    g.innerHTML = '<span class="kern">✦</span>';
+    g.innerHTML = '<span class="kern">\u2726</span>';
   } else {
     g.style.left = '';
     g.style.top = '';
-    g.innerHTML = '<span class="kern">✦</span><span class="pfeil">'
+    g.innerHTML = '<span class="kern">\u2726</span><span class="pfeil">'
       + (cls.indexOf('links') >= 0 ? '\u00ab' : '\u00bb') + '</span>' + xmasFunkenHTML();
   }
-  // Bei jedem Wischen fliegt der Stern mit, statt am Rand zu kleben
-  if (vorher !== cls || frei) xmasPfeilHuepfen(g);
-}
 
-// Beim Scrollen mitziehen, damit der Stern auf Reiter/Knopf sitzen bleibt
-let xmasGuideScrollTimer = null;
-window.addEventListener('scroll', function () {
-  clearTimeout(xmasGuideScrollTimer);
-  xmasGuideScrollTimer = setTimeout(function () { try { xmasGuideUpdate(); } catch (e) {} }, 90);
-}, { passive: true });
-
-// Kurzer Hüpfer: der Stern fliegt von der letzten Kante zur neuen (320 ms),
-// bei gleicher Richtung nickt er nur kurz in Wischrichtung.
-function xmasPfeilHuepfen(g) {
-  if (!g) return;
   const r = g.getBoundingClientRect();
   if (!r.width) return;
   const zx = r.left + r.width / 2, zy = r.top + r.height / 2;
-  const alt = (g.dataset.vonx != null) ? { x: +g.dataset.vonx, y: +g.dataset.vony } : null;
-  g.dataset.vonx = zx;
-  g.dataset.vony = zy;
-  if (!alt) return;                                   // erster Aufbau: kein Hüpfer
-  if (Math.abs(alt.x - zx) < 4 && Math.abs(alt.y - zy) < 4) {
-    g.classList.add('nick');
-    setTimeout(function () { g.classList.remove('nick'); }, 460);
-    return;
+  if (start) {
+    g.classList.add('wartet');                       // erst sichtbar, wenn er angekommen ist
+    xmasSternFliege(start.x, start.y, zx, zy, 620, function () {
+      g.classList.remove('wartet');
+      for (let i = 0; i < 4; i++) xmasFunke(zx + (Math.random() * 30 - 15), zy + (Math.random() * 22 - 8));
+    });
   }
-  g.classList.add('wartet');
-  xmasSternFliege(alt.x, alt.y, zx, zy, 320, function () { g.classList.remove('wartet'); });
 }
 
 function xmasFunkenHTML() {
@@ -10380,7 +10383,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v136';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v137';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
