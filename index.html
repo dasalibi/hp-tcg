@@ -3276,7 +3276,9 @@ body{
 
   /* Wegweiser-Stern im Album: zeigt nur die Richtung, springt nirgends hin */
   .xmas-guide { position: absolute; z-index: 12; pointer-events: none; width: 74px; height: 66px;
-    display: flex; align-items: center; justify-content: center; gap: 2px; }
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    transition: opacity .45s ease; }
+  .xmas-guide.wartet { opacity: 0; }
   .xmas-guide::before { content: ""; position: absolute; inset: -12px; border-radius: 50%;
     background: radial-gradient(circle, rgba(255,196,120,.32) 0%, rgba(255,170,80,0) 70%);
     animation: xgHalo 2.8s ease-in-out infinite; pointer-events: none; }
@@ -4547,6 +4549,7 @@ function adventLichtTippen(n) {
   // Der Stern fliegt erst, wenn nicht gleich die naechste Lampe angezuendet wird.
   clearTimeout(advSternTimer);
   xmasGelandetFuer = null;             // neue Lampe -> der Stern führt wieder
+  xmasZeigFuer = null;
   advSternTimer = setTimeout(function () { xmasSternZumAlbum(el); }, 1000);
 }
 
@@ -4617,29 +4620,41 @@ function xmasFolieElement() {
     + ' #albumSubPage.open .album-slot.xmas-folie');
 }
 
-// Album aufschlagen, richtiges Band und richtige Seite zeigen, dann weiter zur Karte fliegen.
+// Der Stern führt - aber er blaettert nicht. Band und Seite bleiben, wo sie sind:
+// liegt die Karte auf der sichtbaren Seite, fliegt er auf sie; sonst zeigt er die Richtung.
 function xmasZumLichtFuehren() {
   const prof = currentProfile ? getProfile(currentProfile) : null;
   const offen = xmasOffen(prof);
   if (!offen.length) return;
-  const ab = xmasAblage(offen[0], prof);
-  if (!ab) return;
-  const seite = xmasSeiteFuer(ab);
   const imAlbum = document.getElementById('screen-album')
     && document.getElementById('screen-album').classList.contains('active');
-  if (imAlbum) {
-    // schon im Album: Randpfeil setzen - xmasGuideUpdate legt den Stern selbst auf die Karte
-    xmasGuideUpdate();
+  const nav = document.querySelector('.nav-item[data-screen="album"]');
+  const nr = nav ? nav.getBoundingClientRect() : null;
+  const sx = nr ? nr.left + nr.width / 2 : window.innerWidth / 2;
+  const sy = nr ? nr.top + nr.height / 2 : window.innerHeight - 40;
+  if (!imAlbum) navigateTo('album');      // nur das Album öffnen
+  setTimeout(function () { xmasWegWeisen(sx, sy, offen[0]); }, 140);
+}
+
+// Weg weisen: zur Karte, wenn sie zu sehen ist - sonst hinaus zum Randpfeil fliegen
+function xmasWegWeisen(sx, sy, kartenId) {
+  const ziel = xmasFolieElement();
+  if (ziel) {
+    if (xmasGelandetFuer !== kartenId) xmasLanden(null, ziel, sx, sy);
     return;
   }
-  albumCurrentBand = ab.band;
-  albumCurrentPage = seite;
-  // renderAlbum ruft xmasGuideUpdate auf - der setzt den Stern auf die Folie
-  if (!imAlbum) navigateTo('album'); else renderAlbum();
-  // Sicherheitsnetz: falls die Karte beim ersten Durchlauf noch nicht im Layout lag
-  setTimeout(function () {
-    if (xmasFolieElement() && !document.getElementById('xmasGuide')) xmasGuideUpdate();
-  }, 420);
+  const area = document.getElementById('albumArea');
+  if (!area) return;
+  const frisch = xmasZeigFuer !== kartenId;
+  xmasGuideUpdate();                       // setzt Klasse und Richtung des Pfeils
+  const g = document.getElementById('xmasGuide');
+  if (!g || !frisch) return;
+  xmasZeigFuer = kartenId;
+  const r = g.getBoundingClientRect();
+  g.classList.add('wartet');               // unsichtbar, bis der Stern angekommen ist
+  xmasSternFliege(sx, sy, r.left + r.width / 2, r.top + r.height / 2, 900, function () {
+    g.classList.remove('wartet');
+  });
 }
 
 // Im Album: Richtung anzeigen - oder, wenn die Karte sichtbar ist, auf sie legen
@@ -4693,7 +4708,8 @@ function xmasFunkenHTML() {
 // Stern setzt sich auf die Karte und verglüht dort
 let xmasLandungLaeuft = false;
 let xmasGelandetFuer = null;          // Karte, auf der der Stern in dieser Runde schon landete
-function xmasLanden(guide, ziel) {
+let xmasZeigFuer = null;              // Karte, für die der Stern den Weg schon gezeigt hat
+function xmasLanden(guide, ziel, sx0, sy0) {
   if (xmasLandungLaeuft) return;
   xmasLandungLaeuft = true;
   const v0 = ziel.getBoundingClientRect();
@@ -4705,8 +4721,8 @@ function xmasLanden(guide, ziel) {
   if (guide) guide.remove();
   const zx = r.left + r.width / 2;
   const zy = r.top + r.height * 0.18;
-  const sx = start ? start.left + start.width / 2 : zx + 110;
-  const sy = start ? start.top + start.height / 2 : zy - 50;
+  const sx = (sx0 != null) ? sx0 : (start ? start.left + start.width / 2 : zx + 110);
+  const sy = (sy0 != null) ? sy0 : (start ? start.top + start.height / 2 : zy - 50);
   xmasSternFliege(sx, sy, zx, zy, 900, function () {
     xmasLandungLaeuft = false;
     xmasGelandetFuer = xmasOffen(currentProfile ? getProfile(currentProfile) : null)[0] || null;
@@ -10302,7 +10318,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v133';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v134';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
