@@ -8016,6 +8016,7 @@ function renderAlbumBand() {
           slot.innerHTML = fvid
             ? `<video src="${fvid}" autoplay loop muted playsinline></video>`
             : `<img src="${card.image}" alt="${card.name}" loading="lazy">`;
+          if (rahmenGefasst(prof, s.id)) slot.innerHTML = rahmenVorschauHTML(s.id, 'rahmen-kachel');
           slot.onclick = () => showCardDetail(s.id);
         } else {
           slot.className = 'album-slot empty-common founders-slot';
@@ -8133,6 +8134,7 @@ function renderAlbumBand() {
           rewardSlot.innerHTML = rvid
             ? `<video src="${rvid}" autoplay loop muted playsinline></video>`
             : `<img src="${reward.image}" alt="${reward.name}" loading="lazy">`;
+          if (rahmenGefasst(prof, reward.id)) rewardSlot.innerHTML = rahmenVorschauHTML(reward.id, 'rahmen-kachel');
           rewardSlot.onclick = () => showCardDetail(reward.id);
         } else {
           rewardSlot.className = 'album-slot-reward locked';
@@ -8150,6 +8152,7 @@ function renderAlbumBand() {
         const exSlot = document.createElement('div');
         exSlot.className = 'album-slot album-slot-extra';
         exSlot.innerHTML = `<img src="${extra.image}" alt="${extra.name}" loading="lazy">`;
+        if (rahmenGefasst(prof, extra.id)) exSlot.innerHTML = rahmenVorschauHTML(extra.id, 'rahmen-kachel');
         exSlot.onclick = () => showCardDetail(extra.id);
         grid.appendChild(exSlot);
       }
@@ -10193,7 +10196,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v127';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v128';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -10998,6 +11001,8 @@ var RAHMEN_OEFFNUNG = { 1: [0.099, 0.058, 0.804, 0.886], 2: [0.109, 0.059, 0.786
 
 function rahmenStufeFuer(card) {
   if (!card || card.zutat || !card.rarity) return 0;
+  // Querformat-Karten (Panorama) bekommen keinen 9:16-Rahmen
+  if (typeof WIDE_MEDIA !== 'undefined' && WIDE_MEDIA[card.id]) return 0;
   return RAHMEN_STUFEN[card.rarity] || 0;
 }
 function rahmenBild(stufe) { return `runen/web/rahmen/rahmen-${stufe}-${RAHMEN_NAMEN[stufe]}.png`; }
