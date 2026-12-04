@@ -4620,19 +4620,19 @@ function xmasFolieElement() {
     + ' #albumSubPage.open .album-slot.xmas-folie');
 }
 
-// Der Stern führt - aber er blaettert nicht. Band und Seite bleiben, wo sie sind:
-// liegt die Karte auf der sichtbaren Seite, fliegt er auf sie; sonst zeigt er die Richtung.
+// Der Stern führt - aber er oeffnet nichts und blaettert nicht. Das Album schlaegt
+// das Kind selbst auf; dort zeigt der Stern dann den Weg zur Karte.
 function xmasZumLichtFuehren() {
   const prof = currentProfile ? getProfile(currentProfile) : null;
   const offen = xmasOffen(prof);
   if (!offen.length) return;
   const imAlbum = document.getElementById('screen-album')
     && document.getElementById('screen-album').classList.contains('active');
+  if (!imAlbum) return;                   // kein Sprung ins Album - der Stern endet am Tab
   const nav = document.querySelector('.nav-item[data-screen="album"]');
   const nr = nav ? nav.getBoundingClientRect() : null;
   const sx = nr ? nr.left + nr.width / 2 : window.innerWidth / 2;
   const sy = nr ? nr.top + nr.height / 2 : window.innerHeight - 40;
-  if (!imAlbum) navigateTo('album');      // nur das Album öffnen
   setTimeout(function () { xmasWegWeisen(sx, sy, offen[0]); }, 140);
 }
 
@@ -10318,7 +10318,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v134';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v135';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
