@@ -4226,7 +4226,8 @@ const HALLOWEEN_CARDS = {
 };
 
 // ===================== WEIHNACHTSEITION (Adventskalender) =====================
-// Ein Licht pro Tag (1.-24. Dezember), freie Wahl, verpasste Tage verfallen.
+// 24 Lampen, jede frei waehlbar (1.-24. Dezember). Eine Lampe kostet eine im Advent
+// erledigte Aufgabe - beliebig viele an einem Tag, solange das Guthaben reicht.
 const XMAS_SEASON = { jahr: 2026, von: '12-01', bis: '12-24' };
 
 // Licht n (1..24) -> Weihnachtskarte. Feste Liste, damit Licht und Karte nie auseinanderlaufen.
@@ -4309,6 +4310,22 @@ function adventAktiv() { return adventHeute() > 0; }
 function xmasState(prof) { return (prof && prof.adventskalender) || null; }
 function xmasGeschenkt(prof, id) { return !!(id && (prof.cards || {})[id] > 0); }
 
+// Entzuendete, aber noch nicht abgeholte Weihnachtskarten (mehrere pro Tag moeglich).
+// Aeltere Staende kennen nur st.karte - die wird einmalig uebernommen.
+function xmasOffen(prof) {
+  const st = xmasState(prof);
+  if (!st || st.jahr !== XMAS_SEASON.jahr) return [];
+  if (!Array.isArray(st.offen)) st.offen = [];
+  // Selbstheilend: jede entzuendete Lampe, deren Karte noch fehlt, steht in der Liste -
+  // in der Reihenfolge der Lampen. Abgeholte Karten fliegen raus.
+  (st.lichter || []).slice().sort(function (a, b) { return a - b; }).forEach(function (n) {
+    const k = XMAS_LICHTER[n - 1];
+    if (k && !xmasGeschenkt(prof, k) && st.offen.indexOf(k) < 0) st.offen.push(k);
+  });
+  st.offen = st.offen.filter(function (k) { return !xmasGeschenkt(prof, k); });
+  return st.offen;
+}
+
 // Adventsaufgaben: im Advent (1.-24.12.) erledigte Aufgaben. Sie sind ein Guthaben -
 // eine Aufgabe von gestern darf heute ein Licht entzünden.
 function adventsAufgaben(prof) {
@@ -4328,10 +4345,7 @@ function advHinweis(text) {
   clearTimeout(advSubTimer);
   advSubTimer = setTimeout(() => { advSubTimer = null; renderAdvent(); }, 2600);
 }
-function xmasHeuteBelegt(prof) {
-  const st = xmasState(prof);
-  return !!(st && st.jahr === XMAS_SEASON.jahr && st.tag === heuteKey());
-}
+
 
 // Wo liegt die Weihnachtskarte? Auf ihrer Basiskarte - oder, wenn die in einem noch
 // gesperrten Teil 2 sitzt, auf der Belohnungskarte des Bandes.
@@ -4352,12 +4366,12 @@ function xmasAblage(variantId, prof) {
 }
 // Liegt auf DIESEM Platz eine noch nicht abgeholte Weihnachtskarte?
 function xmasFolie(bandIndex, slotId, prof) {
-  const st = xmasState(prof);
-  if (!st || !st.karte || st.jahr !== XMAS_SEASON.jahr) return null;
-  if (xmasGeschenkt(prof, st.karte)) return null;
-  const ab = xmasAblage(st.karte, prof);
-  if (!ab || ab.band !== bandIndex || ab.baseId !== slotId) return null;
-  return XMAS_CARDS[st.karte] || null;
+  const offen = xmasOffen(prof);
+  for (let i = 0; i < offen.length; i++) {
+    const ab = xmasAblage(offen[i], prof);
+    if (ab && ab.band === bandIndex && ab.baseId === slotId) return XMAS_CARDS[offen[i]] || null;
+  }
+  return null;
 }
 
 // Lage der 24 Lampions (vier Tiefen, bewusst unregelmäßig)
@@ -4419,27 +4433,23 @@ function renderAdvent() {
   buildAdventScene();
   if (!currentProfile) return;
   const prof = getProfile(currentProfile);
-  const heute = adventHeute();
   const st = xmasState(prof);
   const lichter = (st && st.jahr === XMAS_SEASON.jahr) ? (st.lichter || []) : [];
-  const belegt = xmasHeuteBelegt(prof);
 
   document.querySelectorAll('#advLake .adv-lantern').forEach(el => {
     const t = +el.dataset.day;
-    const an = lichter.indexOf(t) >= 0;
-    el.classList.toggle('lit', an);
-    el.classList.toggle('zu', t > heute);
-    el.classList.toggle('heute', t === heute && !belegt);
+    el.classList.toggle('lit', lichter.indexOf(t) >= 0);
+    el.classList.remove('zu');
+    el.classList.remove('heute');
   });
 
   const k = lichter.length;
   const guthaben = adventsGuthaben(prof);
   const sub = document.getElementById('advSub');
   if (sub && !advSubTimer) {
-    if (belegt) sub.textContent = 'Heute brennt dein Licht · ' + k + ' von 24';
-    else if (guthaben <= 0) sub.textContent = 'Erst eine Aufgabe erledigen, dann brennt ein Licht';
+    if (guthaben <= 0) sub.textContent = k + ' von 24 brennen · eine Aufgabe erledigen, dann brennt die nächste Lampe';
     else sub.textContent = k + ' von 24 brennen · ' + guthaben
-      + (guthaben === 1 ? ' Aufgabe übrig' : ' Aufgaben übrig');
+      + (guthaben === 1 ? ' Aufgabe übrig' : ' Aufgaben übrig') + ' · Lampe frei wählen';
   }
   document.querySelectorAll('#advFensterGruppe .adv-fenster').forEach((f, i) => {
     f.classList.toggle('on', (i + 1) <= Math.round(k / 4));
@@ -4459,45 +4469,42 @@ function renderAdventEntry() {
   const guthaben = adventsGuthaben(prof);
   const sub = document.getElementById('adventEntrySub');
   if (!sub) return;
-  if (xmasHeuteBelegt(prof)) {
-    sub.textContent = lichter.length + ' von 24 Lichtern brennen · dein Licht für heute ist entzündet';
-  } else if (guthaben <= 0) {
-    sub.textContent = 'Eine Aufgabe erledigen, dann brennt ein Licht';
+  if (guthaben <= 0) {
+    sub.textContent = lichter.length + ' von 24 Lichtern · eine Aufgabe erledigen, dann brennt die nächste';
   } else {
     sub.textContent = lichter.length + ' von 24 Lichtern · ' + guthaben
       + (guthaben === 1 ? ' Aufgabe übrig' : ' Aufgaben übrig');
   }
 }
 
-// Licht antippen: heute genau eines, danach ist der See für heute zu.
+// Lampe antippen: jede Lampe ist frei waehlbar, jede kostet eine Adventsaufgabe.
+let advSternTimer = null;
 function adventLichtTippen(n) {
   if (!currentProfile) return;
   const prof = getProfile(currentProfile);
-  const heute = adventHeute();
-  if (!heute) return;
+  if (!adventHeute()) return;
   const el = document.querySelector('#advLake .adv-lantern[data-day="' + n + '"]');
-  const belegt = xmasHeuteBelegt(prof);
+  const st = xmasState(prof);
+  const lichter = (st && st.jahr === XMAS_SEASON.jahr) ? (st.lichter || []) : [];
+  const verweigern = function (text) {
+    if (el) { el.classList.add('denied'); setTimeout(() => el.classList.remove('denied'), 460); }
+    if (text) advHinweis(text);
+  };
 
-  if (belegt) {
-    const st = xmasState(prof);
-    if (st.licht === n) { xmasSternZumAlbum(el); return; }   // heute schon entzündet: Stern zeigt den Weg
-    if (el) { el.classList.add('denied'); setTimeout(() => el.classList.remove('denied'), 460); }
+  // Diese Lampe brennt schon - kein zweites Mal, kein Verbrauch.
+  if (lichter.indexOf(n) >= 0) {
+    if (st && st.licht === n) { xmasSternZumAlbum(el); return; }
+    verweigern('Diese Lampe brennt bereits');
     return;
   }
-  if (n > heute) {
-    if (el) { el.classList.add('denied'); setTimeout(() => el.classList.remove('denied'), 460); }
-    return;
-  }
-  // Ein Licht kostet eine im Advent erledigte Aufgabe (Guthaben, nicht Tagespflicht)
-  if (adventsGuthaben(prof) <= 0) {
-    if (el) { el.classList.add('denied'); setTimeout(() => el.classList.remove('denied'), 460); }
-    advHinweis('Für ein Licht fehlt noch eine erledigte Aufgabe');
-    return;
-  }
-
   const karte = XMAS_LICHTER[n - 1];
   if (!karte) return;
-  const st = xmasState(prof);
+  // Eine Lampe kostet eine im Advent erledigte Aufgabe (Guthaben, nicht Tagespflicht)
+  if (adventsGuthaben(prof) <= 0) {
+    verweigern('Für ein Licht fehlt noch eine erledigte Aufgabe');
+    return;
+  }
+
   if (!st || st.jahr !== XMAS_SEASON.jahr) {
     prof.adventskalender = { jahr: XMAS_SEASON.jahr, tag: heuteKey(), licht: n, karte: karte, lichter: [n] };
   } else {
@@ -4505,15 +4512,16 @@ function adventLichtTippen(n) {
     st.licht = n;
     st.karte = karte;
     st.lichter = st.lichter || [];
-    if (st.lichter.indexOf(n) < 0) st.lichter.push(n);
+    st.lichter.push(n);
   }
   save();
   if (el) el.classList.add('lit');
   renderAdvent();                       // Zeile "X von 24 · Y Aufgaben übrig" sofort nachziehen
   const snow = document.getElementById('advSnow');
   if (snow) { snow.classList.add('dense'); setTimeout(() => snow.classList.remove('dense'), 2400); }
-  // nur Licht - kein Satz, keine Feier. Der Stern fliegt zum Album-Tab und weist dort die Richtung.
-  setTimeout(function () { xmasSternZumAlbum(el); }, 900);
+  // Der Stern fliegt erst, wenn nicht gleich die naechste Lampe angezuendet wird.
+  clearTimeout(advSternTimer);
+  advSternTimer = setTimeout(function () { xmasSternZumAlbum(el); }, 1400);
 }
 
 // Funkenschweif: kleiner Punkt, der kurz aufglüht und verweht
@@ -4571,9 +4579,10 @@ function xmasGuideUpdate() {
   let g = document.getElementById('xmasGuide');
   const prof = currentProfile ? getProfile(currentProfile) : null;
   const st = xmasState(prof);
-  const offen = !!(st && st.karte && st.jahr === XMAS_SEASON.jahr && !xmasGeschenkt(prof, st.karte));
+  const offeneKarten = xmasOffen(prof);
+  const offen = offeneKarten.length > 0;
   if (!offen) { if (g) g.remove(); return; }
-  const ab = xmasAblage(st.karte, prof);
+  const ab = xmasAblage(offeneKarten[0], prof);
   if (!ab) { if (g) g.remove(); return; }
 
   // Liegt die Folie schon auf dieser Seite? Dann legt sich der Stern darauf.
@@ -4631,13 +4640,20 @@ function xmasLanden(guide, ziel) {
 }
 
 // Die Folie antippen: Karte aufklappen, sie wandert ins Weihnachtsalbum (Band 13)
-function xmasAbholen() {
+function xmasAbholen(kartenId) {
   if (!currentProfile) return;
   const prof = getProfile(currentProfile);
   const st = xmasState(prof);
-  if (!st || !st.karte || xmasGeschenkt(prof, st.karte)) return;
-  const card = XMAS_CARDS[st.karte];
+  if (!st) return;
+  // mehrere entzuendete Lampen: die angetippte Karte holen, sonst die naechste offene
+  const offen = xmasOffen(prof);
+  const ziel = (kartenId && offen.indexOf(kartenId) >= 0) ? kartenId : offen[0];
+  if (!ziel || xmasGeschenkt(prof, ziel)) return;
+  const card = XMAS_CARDS[ziel];
   if (!card) return;
+  st.offen = offen.filter(function (k) { return k !== ziel; });
+  st.karte = st.offen[0] || null;
+  if (st.karte) st.licht = XMAS_LICHTER.indexOf(st.karte) + 1 || st.licht;
   prof.cards = prof.cards || {};
   prof.cards[card.id] = (prof.cards[card.id] || 0) + 1;
   if (typeof checkAchievements === 'function') checkAchievements(prof);
@@ -7932,7 +7948,7 @@ function buildAlbumSubPage(band, prof) {
     if (folie) {
       slot.className = 'album-slot xmas-folie';
       slot.innerHTML = `<img src="${folie.image}" alt="${folie.name}" loading="lazy">`;
-      slot.onclick = () => xmasAbholen();
+      slot.onclick = () => xmasAbholen(folie.id);
       grid.appendChild(slot);
       return;
     }
@@ -8052,7 +8068,7 @@ function renderAlbumBand() {
       if (folie) {
         slot.className = 'album-slot xmas-folie';
         slot.innerHTML = `<img src="${folie.image}" alt="${folie.name}" loading="lazy">`;
-        slot.onclick = () => xmasAbholen();
+        slot.onclick = () => xmasAbholen(folie.id);
         grid.appendChild(slot);
         return;
       }
@@ -8140,7 +8156,7 @@ function renderAlbumBand() {
         if (rewardFolie) {
           rewardSlot.className = 'album-slot-reward xmas-folie';
           rewardSlot.innerHTML = `<img src="${rewardFolie.image}" alt="${rewardFolie.name}" loading="lazy">`;
-          rewardSlot.onclick = () => xmasAbholen();
+          rewardSlot.onclick = () => xmasAbholen(rewardFolie.id);
         } else if (rewardOwned) {
           rewardSlot.className = 'album-slot-reward' + (WIDE_MEDIA[reward.id] ? ' wide' : '');
           const rvid = animatedVideoSrc(reward.id, prof);
@@ -10209,7 +10225,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v130';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v131';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
