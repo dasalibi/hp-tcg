@@ -4546,7 +4546,8 @@ function adventLichtTippen(n) {
   if (snow) { snow.classList.add('dense'); setTimeout(() => snow.classList.remove('dense'), 2400); }
   // Der Stern fliegt erst, wenn nicht gleich die naechste Lampe angezuendet wird.
   clearTimeout(advSternTimer);
-  advSternTimer = setTimeout(function () { xmasSternZumAlbum(el); }, 1400);
+  xmasGelandetFuer = null;             // neue Lampe -> der Stern führt wieder
+  advSternTimer = setTimeout(function () { xmasSternZumAlbum(el); }, 1000);
 }
 
 // Funkenschweif: kleiner Punkt, der kurz aufglüht und verweht
@@ -4585,7 +4586,7 @@ function xmasSternFliege(sx, sy, zx, zy, dauer, danach) {
   requestAnimationFrame(schritt);
 }
 
-// Der Stern führt: er fliegt zum Album-Tab, im Album zeigt er die Blätterrichtung.
+// Der Stern führt: Lampe -> Album-Tab -> Band/Seite -> Karte.
 function xmasSternZumAlbum(startEl) {
   const r = startEl ? startEl.getBoundingClientRect() : null;
   const nav = document.querySelector('.nav-item[data-screen="album"]');
@@ -4594,7 +4595,51 @@ function xmasSternZumAlbum(startEl) {
   const sy = r ? r.top + r.height * 0.35 : window.innerHeight * 0.45;
   const zx = zr ? zr.left + zr.width / 2 : window.innerWidth - 60;
   const zy = zr ? zr.top + zr.height / 2 : window.innerHeight - 40;
-  xmasSternFliege(sx, sy, zx, zy, 2200);
+  xmasSternFliege(sx, sy, zx, zy, 900, function () { xmasZumLichtFuehren(); });
+}
+
+// Welche Albumseite zeigt diese Folie? (aus xmasGuideUpdate herausgezogen)
+function xmasSeiteFuer(ab) {
+  const band = ALBUM_BANDS[ab.band];
+  const perPage = window.innerWidth >= 768 ? 17 : 14;
+  const karten = (band && band.cards) || [];
+  const idx = karten.indexOf(ab.baseId);
+  return idx >= 0 ? Math.floor(idx / perPage)
+                  : Math.max(0, Math.ceil(karten.length / perPage) - 1);
+}
+
+// Die sichtbare Folie im Album (Bandseite oder aufgeklappter Teil 2)
+function xmasFolieElement() {
+  const area = document.getElementById('albumArea');
+  if (!area) return null;
+  return area.querySelector('.album-page.active .album-slot.xmas-folie,'
+    + ' .album-page.active .album-slot-reward.xmas-folie,'
+    + ' #albumSubPage.open .album-slot.xmas-folie');
+}
+
+// Album aufschlagen, richtiges Band und richtige Seite zeigen, dann weiter zur Karte fliegen.
+function xmasZumLichtFuehren() {
+  const prof = currentProfile ? getProfile(currentProfile) : null;
+  const offen = xmasOffen(prof);
+  if (!offen.length) return;
+  const ab = xmasAblage(offen[0], prof);
+  if (!ab) return;
+  const seite = xmasSeiteFuer(ab);
+  const imAlbum = document.getElementById('screen-album')
+    && document.getElementById('screen-album').classList.contains('active');
+  if (imAlbum) {
+    // schon im Album: Randpfeil setzen - xmasGuideUpdate legt den Stern selbst auf die Karte
+    xmasGuideUpdate();
+    return;
+  }
+  albumCurrentBand = ab.band;
+  albumCurrentPage = seite;
+  // renderAlbum ruft xmasGuideUpdate auf - der setzt den Stern auf die Folie
+  if (!imAlbum) navigateTo('album'); else renderAlbum();
+  // Sicherheitsnetz: falls die Karte beim ersten Durchlauf noch nicht im Layout lag
+  setTimeout(function () {
+    if (xmasFolieElement() && !document.getElementById('xmasGuide')) xmasGuideUpdate();
+  }, 420);
 }
 
 // Im Album: Richtung anzeigen - oder, wenn die Karte sichtbar ist, auf sie legen
@@ -4612,17 +4657,14 @@ function xmasGuideUpdate() {
 
   // Liegt die Folie schon auf dieser Seite? Dann legt sich der Stern darauf.
   // Nur die SICHTBARE Seite zaehlt - die anderen Albumseiten liegen ebenfalls im DOM
-  const ziel = area.querySelector('.album-page.active .album-slot.xmas-folie,'
-    + ' .album-page.active .album-slot-reward.xmas-folie,'
-    + ' #albumSubPage.open .album-slot.xmas-folie');
-  if (ziel) { xmasLanden(g, ziel); return; }
+  const ziel = xmasFolieElement();
+  if (ziel) {
+    if (xmasGelandetFuer === offeneKarten[0]) { if (g) g.remove(); return; }  // schon gefuehrt
+    xmasLanden(g, ziel);
+    return;
+  }
 
-  const band = ALBUM_BANDS[ab.band];
-  const perPage = window.innerWidth >= 768 ? 17 : 14;
-  const karten = (band && band.cards) || [];
-  const idx = karten.indexOf(ab.baseId);
-  const seite = idx >= 0 ? Math.floor(idx / perPage)
-                         : Math.max(0, Math.ceil(karten.length / perPage) - 1);
+  const seite = xmasSeiteFuer(ab);
 
   let cls;
   if (albumCurrentBand < ab.band) cls = 'rechts';
@@ -4649,7 +4691,15 @@ function xmasFunkenHTML() {
 }
 
 // Stern setzt sich auf die Karte und verglüht dort
+let xmasLandungLaeuft = false;
+let xmasGelandetFuer = null;          // Karte, auf der der Stern in dieser Runde schon landete
 function xmasLanden(guide, ziel) {
+  if (xmasLandungLaeuft) return;
+  xmasLandungLaeuft = true;
+  const v0 = ziel.getBoundingClientRect();
+  if (v0.width && (v0.top < 90 || v0.bottom > window.innerHeight - 20)) {
+    ziel.scrollIntoView({ block: 'center' });        // Karte erst ins Bild holen
+  }
   const r = ziel.getBoundingClientRect();
   const start = guide ? guide.getBoundingClientRect() : null;
   if (guide) guide.remove();
@@ -4657,7 +4707,9 @@ function xmasLanden(guide, ziel) {
   const zy = r.top + r.height * 0.18;
   const sx = start ? start.left + start.width / 2 : zx + 110;
   const sy = start ? start.top + start.height / 2 : zy - 50;
-  xmasSternFliege(sx, sy, zx, zy, 1100, function () {
+  xmasSternFliege(sx, sy, zx, zy, 900, function () {
+    xmasLandungLaeuft = false;
+    xmasGelandetFuer = xmasOffen(currentProfile ? getProfile(currentProfile) : null)[0] || null;
     ziel.classList.add('xmas-gelandet');
     setTimeout(function () { ziel.classList.remove('xmas-gelandet'); }, 1300);
     for (let i = 0; i < 5; i++) xmasFunke(zx + (Math.random() * 38 - 19), zy + (Math.random() * 26 - 6));
@@ -10250,7 +10302,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v132';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v133';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
