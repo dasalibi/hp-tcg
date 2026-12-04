@@ -2,7 +2,7 @@
    Magische Belohnungen – Service Worker
    Cached animierte Porträt-Videos für sofortige Wiedergabe
    ============================================================ */
-const CACHE_NAME = 'hp-tcg-v135';
+const CACHE_NAME = 'hp-tcg-v136';
 const BASE = '.';
 
 const PRECACHE_URLS = [
