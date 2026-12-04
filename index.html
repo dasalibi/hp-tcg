@@ -2833,6 +2833,19 @@ body{
 .rn-rb-nein { background: rgba(243,234,217,.06); color: #cbbfa4; }
 .rn-rb-ja { background: linear-gradient(180deg, #e0c878, #b98f28); color: #2a1a10; font-weight: 700;
             border-color: #e0c878; }
+/* Gefasste Kachel: der Kasten des Slots (Rahmen, Grund, Schatten) verschwindet -
+   der sichtbare Rahmen soll nur der Bilderrahmen sein. */
+.album-grid .album-slot.rahmen-slot,
+.album-grid .album-slot-reward.rahmen-slot,
+.album-slot.rahmen-slot,
+.album-slot-reward.rahmen-slot {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+/* In der Sammlung ist der Bildbereich 3:4 - die 9:16-Kachel muss auf die Hoehe
+   gehen, sonst laeuft sie unten aus der Kachel heraus und wird abgeschnitten. */
+.collection-card-img .rahmen-kachel { height: 100%; width: auto; margin: 0 auto; }
   /* RUNEN-ENDE */
 </style>
 
@@ -7931,7 +7944,7 @@ function buildAlbumSubPage(band, prof) {
         : `<img src="${card.image}" alt="${card.name}" loading="lazy">`;
         /* Runen: Rahmen im Album */
         if (rahmenGefasst(prof, card.id)) {
-          slot.innerHTML = rahmenVorschauHTML(card.id, 'rahmen-kachel');
+          slot.classList.add('rahmen-slot'); slot.innerHTML = rahmenVorschauHTML(card.id, 'rahmen-kachel');
         }
       if (albumShowCounts && owned[id] > 1) {
         const badge = document.createElement('span');
@@ -8016,7 +8029,7 @@ function renderAlbumBand() {
           slot.innerHTML = fvid
             ? `<video src="${fvid}" autoplay loop muted playsinline></video>`
             : `<img src="${card.image}" alt="${card.name}" loading="lazy">`;
-          if (rahmenGefasst(prof, s.id)) slot.innerHTML = rahmenVorschauHTML(s.id, 'rahmen-kachel');
+          if (rahmenGefasst(prof, s.id)) { slot.classList.add('rahmen-slot'); slot.innerHTML = rahmenVorschauHTML(s.id, 'rahmen-kachel'); }
           slot.onclick = () => showCardDetail(s.id);
         } else {
           slot.className = 'album-slot empty-common founders-slot';
@@ -8051,7 +8064,7 @@ function renderAlbumBand() {
           : `<img src="${card.image}" alt="${card.name}" loading="lazy">`;
         /* Runen: Rahmen im Album */
         if (rahmenGefasst(prof, card.id)) {
-          slot.innerHTML = rahmenVorschauHTML(card.id, 'rahmen-kachel');
+          slot.classList.add('rahmen-slot'); slot.innerHTML = rahmenVorschauHTML(card.id, 'rahmen-kachel');
         }
         // Anzahl-Badge oben links, wenn mehrfach besessen und Toggle aktiv
         if (albumShowCounts && owned[s.id] > 1) {
@@ -8134,7 +8147,7 @@ function renderAlbumBand() {
           rewardSlot.innerHTML = rvid
             ? `<video src="${rvid}" autoplay loop muted playsinline></video>`
             : `<img src="${reward.image}" alt="${reward.name}" loading="lazy">`;
-          if (rahmenGefasst(prof, reward.id)) rewardSlot.innerHTML = rahmenVorschauHTML(reward.id, 'rahmen-kachel');
+          if (rahmenGefasst(prof, reward.id)) { rewardSlot.classList.add('rahmen-slot'); rewardSlot.innerHTML = rahmenVorschauHTML(reward.id, 'rahmen-kachel'); }
           rewardSlot.onclick = () => showCardDetail(reward.id);
         } else {
           rewardSlot.className = 'album-slot-reward locked';
@@ -8152,7 +8165,7 @@ function renderAlbumBand() {
         const exSlot = document.createElement('div');
         exSlot.className = 'album-slot album-slot-extra';
         exSlot.innerHTML = `<img src="${extra.image}" alt="${extra.name}" loading="lazy">`;
-        if (rahmenGefasst(prof, extra.id)) exSlot.innerHTML = rahmenVorschauHTML(extra.id, 'rahmen-kachel');
+        if (rahmenGefasst(prof, extra.id)) { exSlot.classList.add('rahmen-slot'); exSlot.innerHTML = rahmenVorschauHTML(extra.id, 'rahmen-kachel'); }
         exSlot.onclick = () => showCardDetail(extra.id);
         grid.appendChild(exSlot);
       }
@@ -8791,7 +8804,7 @@ function showCardDetail(cardId) {
   /* Runen: Rahmen im Detail */
   const rnStufe = rahmenStufeFuer(card);
   const rnDiv = document.getElementById('detailRahmen');
-  if (rnStufe && count > 0 && !isRewardCard) {
+  if (rnStufe && count > 0) {
     const rnRune = rahmenRuneFuer(cardId);
     const rnGefasst = rahmenGefasst(prof, cardId);
     const rnHaben = runeAnzahl(prof, rnRune || '');
@@ -10196,7 +10209,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v128';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v129';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -10992,7 +11005,7 @@ function runenZielWert(wc) {
    Jede Karte verlangt genau eine Rune; die Kartenraritaet bestimmt die
    Rahmenstufe. Fassen verbraucht die Rune, der Rahmen bleibt fuer immer.
    ============================================================ */
-var RAHMEN_RUNE = {"hp-001": "ansuz", "hp-002": "gebo", "hp-003": "gebo", "hp-004": "gebo", "hp-005": "raidho", "hp-006": "ansuz", "hp-007": "raidho", "hp-008": "ansuz", "hp-009": "ansuz", "hp-010": "ansuz", "hp-011": "ansuz", "hp-012": "fehu", "hp-013": "fehu", "hp-014": "fehu", "hp-015": "uruz", "hp-016": "fehu", "hp-017": "fehu", "hp-018": "uruz", "hp-019": "fehu", "hp-020": "fehu", "hp-021": "fehu", "hp-022": "uruz", "hp-023": "uruz", "hp-024": "fehu", "hp-025": "uruz", "hp-026": "thurisaz", "hp-027": "uruz", "hp-028": "fehu", "hp-029": "fehu", "hp-030": "fehu", "hp-031": "fehu", "hp-032": "fehu", "hp-033": "fehu", "hp-034": "fehu", "hp-035": "ansuz", "hp-036": "ansuz", "hp-037": "ansuz", "hp-038": "hagalaz", "hp-039": "wunjo", "hp-040": "kaunan", "hp-041": "raidho", "hp-042": "gebo", "hp-043": "fehu", "hp-044": "fehu", "hp-045": "thurisaz", "hp-046": "fehu", "hp-047": "kaunan", "hp-048": "uruz", "hp-049": "ansuz", "hp-050": "fehu", "hp-051": "fehu", "hp-052": "uruz", "hp-053": "wunjo", "hp-054": "fehu", "hp-055": "fehu", "hp-056": "uruz", "hp-057": "uruz", "hp-058": "raidho", "hp-059": "fehu", "hp-060": "uruz", "hp-061": "fehu", "hp-062": "fehu", "hp-063": "ansuz", "hp-064": "uruz", "hp-065": "ansuz", "hp-066": "fehu", "hp-067": "fehu", "hp-068": "raidho", "hp-069": "ansuz", "hp-070": "wunjo", "hp-071": "ansuz", "hp-072": "ansuz", "hp-073": "thurisaz", "hp-074": "ansuz", "hp-075": "fehu", "hp-076": "fehu", "hp-077": "thurisaz", "hp-078": "raidho", "hp-079": "ansuz", "hp-080": "thurisaz", "hp-081": "naudhiz", "hp-082": "naudhiz", "hp-083": "jera", "hp-084": "naudhiz", "hp-085": "ansuz", "hp-086": "ansuz", "hp-087": "fehu", "hp-088": "ansuz", "hp-089": "thurisaz", "hp-090": "thurisaz", "hp-091": "ansuz", "hp-092": "raidho", "hp-093": "uruz", "hp-094": "gebo", "hp-095": "ansuz", "hp-096": "ansuz", "hp-097": "fehu", "hp-098": "raidho", "hp-099": "ansuz", "hp-100": "ansuz", "hp-101": "fehu", "hp-109": "ansuz", "hp-110": "ansuz", "hp-111": "ansuz", "hp-112": "uruz", "hp-113": "ansuz", "hp-114": "uruz", "hp-115": "ansuz", "hp-116": "raidho", "hp-117": "fehu", "hp-118": "raidho", "hp-119": "gebo", "hp-120": "uruz", "hp-121": "fehu", "hp-122": "uruz", "hp-123": "fehu", "hp-124": "ansuz", "hp-126": "uruz", "hp-127": "raidho", "hp-128": "gebo", "hp-129": "uruz", "hp-130": "fehu", "hp-131": "thurisaz", "hp-132": "kaunan", "hp-133": "raidho", "hp-134": "kaunan", "hp-135": "fehu", "hp-136": "uruz", "hp-137": "fehu", "hp-139": "ansuz", "hp-140": "ansuz", "hp-141": "wunjo", "hp-142": "raidho", "hp-143": "uruz", "hp-144": "fehu", "hp-145": "thurisaz", "hp-146": "raidho", "hp-147": "thurisaz", "hp-148": "fehu", "hp-149": "ansuz", "hp-150": "fehu", "hp-151": "fehu", "hp-152": "hagalaz", "hp-153": "raidho", "hp-154": "uruz", "hp-155": "fehu", "hp-156": "fehu", "hp-157": "raidho", "hp-158": "ansuz", "hp-159": "fehu", "hp-160": "thurisaz", "hp-161": "thurisaz", "hp-162": "fehu", "hp-163": "fehu", "hp-164": "ansuz", "hp-165": "raidho", "hp-166": "ansuz", "hp-167": "kaunan", "hp-168": "gebo", "hp-169": "ansuz", "hp-170": "raidho", "hp-171": "ansuz", "hp-172": "fehu", "hp-173": "fehu", "hp-174": "fehu", "hp-175": "fehu", "hp-176": "raidho", "hp-177": "hagalaz", "hp-178": "wunjo", "hp-179": "uruz", "hp-180": "uruz", "hp-181": "fehu", "hp-182": "uruz", "hp-183": "fehu", "hp-184": "ansuz", "hp-185": "raidho", "hp-186": "ansuz", "hp-187": "kaunan", "hp-188": "gebo", "hp-189": "ansuz", "hp-190": "ansuz", "hp-191": "thurisaz", "hp-192": "gebo", "hp-193": "raidho", "hp-194": "raidho", "hp-195": "fehu", "hp-196": "uruz", "hp-197": "fehu", "hp-198": "uruz", "hp-199": "wunjo", "hp-200": "raidho", "hp-201": "ansuz", "hp-202": "raidho", "hp-203": "kaunan", "hp-204": "fehu", "hp-205": "uruz", "hp-206": "fehu", "hp-207": "uruz", "hp-208": "uruz", "hp-209": "naudhiz", "hp-210": "naudhiz", "hp-211": "naudhiz", "hp-212": "isa", "hp-213": "naudhiz", "hp-214": "jera", "hp-215": "isa", "hp-216": "isa", "hp-fun-001": "wunjo", "hp-fun-002": "gebo", "hp-fun-003": "gebo", "hp-fun-004": "ansuz", "hp-fun-005": "ansuz", "hp-fun-006": "ansuz", "hp-fun-007": "raidho", "hp-fun-008": "raidho", "hp-fun-009": "ansuz", "hp-fun-010": "raidho", "hp-fun-011": "uruz", "hp-fun-012": "fehu", "hp-fun-013": "fehu", "hp-fun-014": "uruz", "hp-fun-015": "fehu", "hp-fun-016": "uruz", "hp-fun-017": "fehu", "hp-fun-018": "fehu", "hp-fun-019": "kaunan", "hp-fun-020": "uruz", "hp-fun-021": "kaunan", "hp-fun-022": "raidho", "hp-fun-023": "raidho", "hp-fun-024": "fehu", "hp-fun-025": "fehu", "hp-fun-026": "fehu", "hp-fun-027": "thurisaz", "hp-fun-028": "fehu", "hp-fun-029": "ansuz", "hp-fun-030": "fehu", "hp-fun-031": "ansuz", "hp-fun-032": "ansuz", "hp-fun-033": "fehu", "hp-fun-034": "fehu", "hp-hal-001": "gebo", "hp-hal-002": "raidho", "hp-hal-003": "ansuz", "hp-hal-004": "ansuz", "hp-hal-005": "gebo", "hp-hal-006": "hagalaz", "hp-hal-007": "fehu", "hp-hal-008": "raidho", "hp-hal-009": "thurisaz", "hp-hal-010": "uruz", "hp-hal-011": "fehu", "hp-hal-012": "raidho", "hp-hal-013": "gebo", "hp-xmas-001": "gebo", "hp-xmas-002": "gebo", "hp-xmas-003": "ansuz", "hp-xmas-004": "ansuz", "hp-xmas-005": "fehu", "hp-xmas-006": "raidho", "hp-xmas-007": "thurisaz", "hp-xmas-008": "wunjo", "hp-xmas-009": "ansuz", "hp-xmas-010": "hagalaz", "hp-xmas-011": "raidho", "hp-xmas-012": "gebo", "hp-xmas-013": "fehu", "hp-xmas-014": "wunjo", "hp-xmas-015": "ansuz", "hp-xmas-016": "ansuz", "hp-xmas-017": "raidho", "hp-xmas-018": "fehu", "hp-xmas-019": "raidho", "hp-xmas-020": "fehu", "hp-xmas-021": "raidho", "hp-xmas-022": "uruz", "hp-xmas-023": "ansuz", "hp-xmas-024": "uruz", "hp-zut-001": "uruz", "hp-zut-002": "fehu", "hp-zut-003": "fehu", "hp-zut-004": "fehu", "hp-zut-005": "thurisaz", "hp-zut-006": "uruz"};          // Karte -> Rune, fest im Code
+var RAHMEN_RUNE = {"hp-001": "ansuz", "hp-002": "gebo", "hp-003": "gebo", "hp-004": "gebo", "hp-005": "raidho", "hp-006": "ansuz", "hp-007": "raidho", "hp-008": "ansuz", "hp-009": "ansuz", "hp-010": "ansuz", "hp-011": "ansuz", "hp-012": "fehu", "hp-013": "fehu", "hp-014": "fehu", "hp-015": "uruz", "hp-016": "fehu", "hp-017": "fehu", "hp-018": "uruz", "hp-019": "fehu", "hp-020": "fehu", "hp-021": "fehu", "hp-022": "uruz", "hp-023": "uruz", "hp-024": "fehu", "hp-025": "uruz", "hp-026": "thurisaz", "hp-027": "uruz", "hp-028": "fehu", "hp-029": "fehu", "hp-030": "fehu", "hp-031": "fehu", "hp-032": "fehu", "hp-033": "fehu", "hp-034": "fehu", "hp-035": "ansuz", "hp-036": "ansuz", "hp-037": "ansuz", "hp-038": "hagalaz", "hp-039": "wunjo", "hp-040": "kaunan", "hp-041": "raidho", "hp-042": "gebo", "hp-043": "fehu", "hp-044": "fehu", "hp-045": "thurisaz", "hp-046": "fehu", "hp-047": "kaunan", "hp-048": "uruz", "hp-049": "ansuz", "hp-050": "fehu", "hp-051": "fehu", "hp-052": "uruz", "hp-053": "wunjo", "hp-054": "fehu", "hp-055": "fehu", "hp-056": "uruz", "hp-057": "uruz", "hp-058": "raidho", "hp-059": "fehu", "hp-060": "uruz", "hp-061": "fehu", "hp-062": "fehu", "hp-063": "ansuz", "hp-064": "uruz", "hp-065": "ansuz", "hp-066": "fehu", "hp-067": "fehu", "hp-068": "raidho", "hp-069": "ansuz", "hp-070": "wunjo", "hp-071": "ansuz", "hp-072": "ansuz", "hp-073": "thurisaz", "hp-074": "ansuz", "hp-075": "fehu", "hp-076": "fehu", "hp-077": "thurisaz", "hp-078": "raidho", "hp-079": "ansuz", "hp-080": "thurisaz", "hp-081": "naudhiz", "hp-082": "naudhiz", "hp-083": "jera", "hp-084": "naudhiz", "hp-085": "ansuz", "hp-086": "ansuz", "hp-087": "fehu", "hp-088": "ansuz", "hp-089": "thurisaz", "hp-090": "thurisaz", "hp-091": "ansuz", "hp-092": "raidho", "hp-093": "uruz", "hp-094": "gebo", "hp-095": "ansuz", "hp-096": "ansuz", "hp-097": "fehu", "hp-098": "raidho", "hp-099": "ansuz", "hp-100": "ansuz", "hp-101": "fehu", "hp-102": "jera", "hp-103": "naudhiz", "hp-104": "naudhiz", "hp-105": "isa", "hp-106": "jera", "hp-107": "isa", "hp-108": "isa", "hp-109": "ansuz", "hp-110": "ansuz", "hp-111": "ansuz", "hp-112": "uruz", "hp-113": "ansuz", "hp-114": "uruz", "hp-115": "ansuz", "hp-116": "raidho", "hp-117": "fehu", "hp-118": "raidho", "hp-119": "gebo", "hp-120": "uruz", "hp-121": "fehu", "hp-122": "uruz", "hp-123": "fehu", "hp-124": "ansuz", "hp-125": "naudhiz", "hp-126": "uruz", "hp-127": "raidho", "hp-128": "gebo", "hp-129": "uruz", "hp-130": "fehu", "hp-131": "thurisaz", "hp-132": "kaunan", "hp-133": "raidho", "hp-134": "kaunan", "hp-135": "fehu", "hp-136": "uruz", "hp-137": "fehu", "hp-139": "ansuz", "hp-140": "ansuz", "hp-141": "wunjo", "hp-142": "raidho", "hp-143": "uruz", "hp-144": "fehu", "hp-145": "thurisaz", "hp-146": "raidho", "hp-147": "thurisaz", "hp-148": "fehu", "hp-149": "ansuz", "hp-150": "fehu", "hp-151": "fehu", "hp-152": "hagalaz", "hp-153": "raidho", "hp-154": "uruz", "hp-155": "fehu", "hp-156": "fehu", "hp-157": "raidho", "hp-158": "ansuz", "hp-159": "fehu", "hp-160": "thurisaz", "hp-161": "thurisaz", "hp-162": "fehu", "hp-163": "fehu", "hp-164": "ansuz", "hp-165": "raidho", "hp-166": "ansuz", "hp-167": "kaunan", "hp-168": "gebo", "hp-169": "ansuz", "hp-170": "raidho", "hp-171": "ansuz", "hp-172": "fehu", "hp-173": "fehu", "hp-174": "fehu", "hp-175": "fehu", "hp-176": "raidho", "hp-177": "hagalaz", "hp-178": "wunjo", "hp-179": "uruz", "hp-180": "uruz", "hp-181": "fehu", "hp-182": "uruz", "hp-183": "fehu", "hp-184": "ansuz", "hp-185": "raidho", "hp-186": "ansuz", "hp-187": "kaunan", "hp-188": "gebo", "hp-189": "ansuz", "hp-190": "ansuz", "hp-191": "thurisaz", "hp-192": "gebo", "hp-193": "raidho", "hp-194": "raidho", "hp-195": "fehu", "hp-196": "uruz", "hp-197": "fehu", "hp-198": "uruz", "hp-199": "wunjo", "hp-200": "raidho", "hp-201": "ansuz", "hp-202": "raidho", "hp-203": "kaunan", "hp-204": "fehu", "hp-205": "uruz", "hp-206": "fehu", "hp-207": "uruz", "hp-208": "uruz", "hp-209": "naudhiz", "hp-210": "naudhiz", "hp-211": "naudhiz", "hp-212": "isa", "hp-213": "naudhiz", "hp-214": "jera", "hp-215": "isa", "hp-216": "isa", "hp-217": "jera", "hp-fun-001": "wunjo", "hp-fun-002": "gebo", "hp-fun-003": "gebo", "hp-fun-004": "ansuz", "hp-fun-005": "ansuz", "hp-fun-006": "ansuz", "hp-fun-007": "raidho", "hp-fun-008": "raidho", "hp-fun-009": "ansuz", "hp-fun-010": "raidho", "hp-fun-011": "uruz", "hp-fun-012": "fehu", "hp-fun-013": "fehu", "hp-fun-014": "uruz", "hp-fun-015": "fehu", "hp-fun-016": "uruz", "hp-fun-017": "fehu", "hp-fun-018": "fehu", "hp-fun-019": "kaunan", "hp-fun-020": "uruz", "hp-fun-021": "kaunan", "hp-fun-022": "raidho", "hp-fun-023": "raidho", "hp-fun-024": "fehu", "hp-fun-025": "fehu", "hp-fun-026": "fehu", "hp-fun-027": "thurisaz", "hp-fun-028": "fehu", "hp-fun-029": "ansuz", "hp-fun-030": "fehu", "hp-fun-031": "ansuz", "hp-fun-032": "ansuz", "hp-fun-033": "fehu", "hp-fun-034": "fehu", "hp-hal-001": "gebo", "hp-hal-002": "raidho", "hp-hal-003": "ansuz", "hp-hal-004": "ansuz", "hp-hal-005": "gebo", "hp-hal-006": "hagalaz", "hp-hal-007": "fehu", "hp-hal-008": "raidho", "hp-hal-009": "thurisaz", "hp-hal-010": "uruz", "hp-hal-011": "fehu", "hp-hal-012": "raidho", "hp-hal-013": "naudhiz", "hp-xmas-001": "gebo", "hp-xmas-002": "gebo", "hp-xmas-003": "ansuz", "hp-xmas-004": "ansuz", "hp-xmas-005": "fehu", "hp-xmas-006": "raidho", "hp-xmas-007": "thurisaz", "hp-xmas-008": "wunjo", "hp-xmas-009": "ansuz", "hp-xmas-010": "hagalaz", "hp-xmas-011": "raidho", "hp-xmas-012": "gebo", "hp-xmas-013": "fehu", "hp-xmas-014": "wunjo", "hp-xmas-015": "ansuz", "hp-xmas-016": "ansuz", "hp-xmas-017": "raidho", "hp-xmas-018": "fehu", "hp-xmas-019": "raidho", "hp-xmas-020": "fehu", "hp-xmas-021": "raidho", "hp-xmas-022": "uruz", "hp-xmas-023": "ansuz", "hp-xmas-024": "uruz", "hp-zut-001": "uruz", "hp-zut-002": "fehu", "hp-zut-003": "fehu", "hp-zut-004": "fehu", "hp-zut-005": "thurisaz", "hp-zut-006": "uruz"};          // Karte -> Rune, fest im Code
 var RAHMEN_STUFEN = { common: 1, rare: 2, legendary: 3, relikt: 4 };
 var RAHMEN_NAMEN = { 1: 'kalkstaub', 2: 'silber', 3: 'gold', 4: 'glasblau' };
 // Oeffnung je Rahmen: links, oben, Breite, Hoehe (Anteile der Rahmenflaeche)
@@ -11000,9 +11013,10 @@ var RAHMEN_OEFFNUNG = { 1: [0.099, 0.058, 0.804, 0.886], 2: [0.109, 0.059, 0.786
                         3: [0.135, 0.112, 0.731, 0.779], 4: [0.191, 0.095, 0.608, 0.783] };
 
 function rahmenStufeFuer(card) {
-  if (!card || card.zutat || !card.rarity) return 0;
-  // Querformat-Karten (Panorama) bekommen keinen 9:16-Rahmen
+  if (!card || card.zutat) return 0;
+  // Querformat-Karten (Panorama) bekommen keinen 9:16-Rahmen - VOR der Raritaetspruefung
   if (typeof WIDE_MEDIA !== 'undefined' && WIDE_MEDIA[card.id]) return 0;
+  if (!card.rarity) return 4;            // Sonderkarten (Belohnungen, Trophaeen) = Glasblau
   return RAHMEN_STUFEN[card.rarity] || 0;
 }
 function rahmenBild(stufe) { return `runen/web/rahmen/rahmen-${stufe}-${RAHMEN_NAMEN[stufe]}.png`; }
@@ -11010,7 +11024,12 @@ function rahmenRuneFuer(cardId) { return RAHMEN_RUNE[cardId] || null; }
 function rahmenVorrat(prof) { if (!prof.rahmen) prof.rahmen = {}; return prof.rahmen; }
 function rahmenGefasst(prof, cardId) { return !!rahmenVorrat(prof)[cardId]; }
 function rahmenAnzahl(prof) { return Object.keys(rahmenVorrat(prof)).length; }
-function rahmenGesamt() { return Object.keys(RAHMEN_RUNE).length; }
+function rahmenGesamt() {
+  // nur Karten, die wirklich einen Rahmen bekommen koennen (keine Zutaten, kein Panorama)
+  var n = 0;
+  for (var id in RAHMEN_RUNE) { if (rahmenStufeFuer(getCardById(id)) > 0) n++; }
+  return n;
+}
 
 // Vorschau: Karte liegt unter dem Rahmen, der Rahmen deckt den Rand ab.
 function rahmenVorschauHTML(cardId, klasse) {
