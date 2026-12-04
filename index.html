@@ -2811,6 +2811,28 @@ body{
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
+/* Bestaetigung "Rahmen fassen" (Vorschau erst, wenn die Rune vorhanden ist) */
+.rn-rahmen-ov { position: fixed; inset: 0; z-index: 2500; display: none;
+                background: rgba(8,5,3,.88); padding: 20px;
+                align-items: center; justify-content: center; }
+.rn-rahmen-ov.an { display: flex; }
+.rn-rb-box { width: min(300px, 86vw); max-height: calc(100dvh - 40px); overflow-y: auto;
+             -webkit-overflow-scrolling: touch;
+             background: linear-gradient(165deg, #241d15, #14100c);
+             border: 1px solid rgba(197,165,90,.5); border-radius: 14px;
+             padding: 16px 16px 18px; text-align: center;
+             box-shadow: 0 18px 50px rgba(0,0,0,.7), inset 0 0 40px rgba(0,0,0,.5); }
+.rn-rb-titel { font-family: var(--font-serif); font-size: 15px; letter-spacing: .12em;
+               text-transform: uppercase; color: #e0c878; margin-bottom: 12px; }
+.rn-rb-bild { width: 168px; margin: 0 auto; box-shadow: 0 8px 22px rgba(0,0,0,.6); }
+.rn-rb-name { font-family: var(--font-serif); font-size: 14px; color: #ecdfc4; margin-top: 12px; }
+.rn-rb-text { font-size: 12px; color: #b6a684; margin-top: 4px; line-height: 1.45; }
+.rn-rb-knoepfe { display: flex; gap: 10px; margin-top: 16px; }
+.rn-rb-knoepfe button { flex: 1; padding: 10px 8px; border-radius: 9px; font-size: 13px;
+                        font-family: inherit; cursor: pointer; border: 1px solid rgba(197,165,90,.35); }
+.rn-rb-nein { background: rgba(243,234,217,.06); color: #cbbfa4; }
+.rn-rb-ja { background: linear-gradient(180deg, #e0c878, #b98f28); color: #2a1a10; font-weight: 700;
+            border-color: #e0c878; }
   /* RUNEN-ENDE */
 </style>
 
@@ -3761,8 +3783,7 @@ body{
         <p class="trade-info" id="detailTradeInfo" style="font-size:12px;color:var(--dark-light);margin-top:4px;"></p>
               </div>
               <div id="detailRahmen" style="display:none;margin-top:10px;">
-                <div id="detailRahmenBild" style="display:flex;justify-content:center;margin-bottom:8px;"></div>
-                <button class="btn-primary btn-small" id="detailRahmenBtn" onclick="rahmenFassenAusDetail()"></button>
+                <button class="btn-primary btn-small" id="detailRahmenBtn" onclick="rahmenBestaetigenAusDetail()"></button>
                 <p class="trade-info" id="detailRahmenInfo" style="font-size:12px;color:var(--dark-light);margin-top:4px;"></p>
               </div>
               <div id="detailTradeOffer" style="display:none;margin-top:8px;">
@@ -7526,7 +7547,7 @@ function renderRevealedCards() {
     if (card.istRune) {
       const rd = document.createElement('div');
       rd.className = 'mini-card rune-mini';
-      rd.innerHTML = '<div class="mini-card-img"><img src="runen/3d/astra/gross/V2-' + card.rune + '.jpg" alt=""></div>'
+      rd.innerHTML = '<div class="mini-card-img"><img src="' + runenBild(card.rune) + '" alt=""></div>'
         + '<div class="mini-card-info"><div class="mini-name">' + (RUNEN_NAMEN[card.rune] || 'Rune') + '</div>'
         + '<div class="mini-rarity" style="color:#c5a55a">Rune</div></div>';
       rd.onclick = function () { navigateTo('runen'); };
@@ -7910,10 +7931,7 @@ function buildAlbumSubPage(band, prof) {
         : `<img src="${card.image}" alt="${card.name}" loading="lazy">`;
         /* Runen: Rahmen im Album */
         if (rahmenGefasst(prof, card.id)) {
-          const fr = document.createElement('img');
-          fr.className = 'rahmen-auflage';
-          fr.src = rahmenBild(rahmenStufeFuer(card));
-          slot.appendChild(fr);
+          slot.innerHTML = rahmenVorschauHTML(card.id, 'rahmen-kachel');
         }
       if (albumShowCounts && owned[id] > 1) {
         const badge = document.createElement('span');
@@ -8032,10 +8050,7 @@ function renderAlbumBand() {
           : `<img src="${card.image}" alt="${card.name}" loading="lazy">`;
         /* Runen: Rahmen im Album */
         if (rahmenGefasst(prof, card.id)) {
-          const fr = document.createElement('img');
-          fr.className = 'rahmen-auflage';
-          fr.src = rahmenBild(rahmenStufeFuer(card));
-          slot.appendChild(fr);
+          slot.innerHTML = rahmenVorschauHTML(card.id, 'rahmen-kachel');
         }
         // Anzahl-Badge oben links, wenn mehrfach besessen und Toggle aktiv
         if (albumShowCounts && owned[s.id] > 1) {
@@ -8778,8 +8793,6 @@ function showCardDetail(cardId) {
     const rnGefasst = rahmenGefasst(prof, cardId);
     const rnHaben = runeAnzahl(prof, rnRune || '');
     const rnName = RUNEN_NAMEN[rnRune] || '—';
-    document.getElementById('detailRahmenBild').innerHTML =
-      rahmenVorschauHTML(cardId, 'rahmen-vorschau' + (rnGefasst ? ' gefasst' : ''));
     const rnBtn = document.getElementById('detailRahmenBtn');
     rnBtn.textContent = rnGefasst ? '✓ Rahmen gefasst'
                                    : 'Rahmen fassen · 1× ' + rnName;
@@ -10180,7 +10193,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v126';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v127';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -11017,6 +11030,50 @@ function rahmenFassen(cardId) {
   rahmenVorrat(prof)[cardId] = true;
   save();
   return true;
+}
+
+var RAHMEN_LABEL = { 1: 'Kalkstaub-Rahmen', 2: 'Silber-Rahmen', 3: 'Gold-Rahmen', 4: 'Glasblau-Rahmen' };
+
+// Vorschau erst, wenn die Rune wirklich da ist - dann bestaetigen oder abbrechen.
+function rahmenBestaetigenAusDetail() {
+  var ov = document.getElementById('cardDetailOverlay');
+  var cardId = ov && ov.dataset ? ov.dataset.cardId : null;
+  if (cardId) rahmenBestaetigen(cardId);
+}
+
+function rahmenBestaetigen(cardId) {
+  var prof = getProfile(currentProfile);
+  var card = getCardById(cardId);
+  if (!prof || !card) return;
+  var stufe = rahmenStufeFuer(card);
+  if (!stufe) return;
+  var rune = rahmenRuneFuer(cardId);
+  if (rahmenGefasst(prof, cardId) || runeAnzahl(prof, rune) < 1) return;
+
+  var ov = document.getElementById('rnRahmenOv');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'rnRahmenOv';
+    ov.className = 'rn-rahmen-ov';
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = '<div class="rn-rb-box">'
+    + '<div class="rn-rb-titel">Rahmen fassen?</div>'
+    + rahmenVorschauHTML(cardId, 'rn-rb-bild')
+    + '<div class="rn-rb-name">' + card.name + '</div>'
+    + '<div class="rn-rb-text">' + RAHMEN_LABEL[stufe] + ' \u00b7 verbraucht 1\u00d7 ' + RUNEN_NAMEN[rune] + '</div>'
+    + '<div class="rn-rb-knoepfe">'
+    + '<button class="rn-rb-nein">Abbrechen</button>'
+    + '<button class="rn-rb-ja">Rahmen fassen</button>'
+    + '</div></div>';
+  ov.classList.add('an');
+  ov.querySelector('.rn-rb-nein').onclick = function (ev) { ev.stopPropagation(); ov.classList.remove('an'); };
+  ov.onclick = function (ev) { if (ev.target === ov) ov.classList.remove('an'); };
+  ov.querySelector('.rn-rb-ja').onclick = function (ev) {
+    ev.stopPropagation();
+    ov.classList.remove('an');
+    rahmenFassenAusDetail();
+  };
 }
 
 function rahmenFassenAusDetail() {
