@@ -5218,7 +5218,9 @@ const TRAENKE = [
   { id:'erleuchtung', icon:'✨', img:'cards/pot-erleuchtung.jpg', name:'Trank der Erleuchtung', kurz:'Sichere Seltene',
     desc:'Dein nächstes Pack enthält garantiert eine seltene Karte. Die anderen Karten behalten ihre üblichen Chancen.' },
   { id:'verwandlung', icon:'🔄', img:'cards/pot-verwandlung.jpg', name:'Trank der Verwandlung', kurz:'Tausch-Upgrade',
-    desc:'Dein nächster 2:1-Tausch liefert garantiert die nächsthöhere Seltenheit.' }
+    desc:'Dein nächster 2:1-Tausch liefert garantiert die nächsthöhere Seltenheit.' },
+  { id:'runenspur',   icon:'ᚠ', img:'cards/pot-runenspur.jpg', name:'Trank der Runenspur', kurz:'Runengarantie',
+    desc:'Dein nächster Pack enthält garantiert eine Rune – zusätzlich zu den Karten.' }
 ];
 // Rezepte: jeder Trank braucht eine eigene Mischung aus Zutaten-Karten
 // Mindestens 3 Zutaten pro Trank, damit die Aura "Kesselbund" (-1 beliebige Zutat) ueberall greift.
@@ -5227,7 +5229,8 @@ const TRANK_REZEPT = {
   sucher:      { 'hp-zut-002': 2, 'hp-zut-001': 1 },
   fuelle:      { 'hp-zut-005': 2, 'hp-zut-002': 1 },
   verwandlung: { 'hp-zut-004': 2, 'hp-zut-003': 1 },
-  erleuchtung: { 'hp-zut-006': 2, 'hp-zut-003': 2, 'hp-zut-005': 1 }
+  erleuchtung: { 'hp-zut-006': 2, 'hp-zut-003': 2, 'hp-zut-005': 1 },
+  runenspur:   { 'hp-zut-004': 2, 'hp-zut-006': 1 }
 };
 function rezeptKosten(rezept)   { return Object.values(rezept || {}).reduce((a, b) => a + b, 0); }
 function rezeptErfuellt(prof, rezept) {
@@ -5244,10 +5247,11 @@ let trankFeierTage = [];
 // Auslosung: vier Traenke je 22 %, Erleuchtung halb so oft (12 %)
 function ziehTrank() {
   const r = Math.random() * 100;
-  if (r < 22) return 'felix';
-  if (r < 44) return 'fuelle';
-  if (r < 66) return 'sucher';
-  if (r < 88) return 'verwandlung';
+  if (r < 18) return 'felix';
+  if (r < 36) return 'fuelle';
+  if (r < 54) return 'sucher';
+  if (r < 72) return 'verwandlung';
+  if (r < 90) return 'runenspur';
   return 'erleuchtung';
 }
 
@@ -6682,7 +6686,7 @@ const ZUT_BILD = { 'hp-zut-001':`kessel/zut-mondstein.png`, 'hp-zut-002':`kessel
 const FLASKON_BILD = { felix:`kessel/flakon-felix.png`, fuelle:`kessel/flakon-fuelle.png`,
                        sucher:`kessel/flakon-sucher.png`, erleuchtung:`kessel/flakon-erleuchtung.png`,
                        verwandlung:`kessel/flakon-verwandlung.png` };
-const TRANK_FARBE = { felix:[228,172,62], fuelle:[84,172,92], sucher:[152,92,212],
+const TRANK_FARBE = { felix:[228,172,62], fuelle:[84,172,92], sucher:[152,92,212], runenspur:[122,146,196],
                       erleuchtung:[196,222,238], verwandlung:[228,112,52] };
 let brauZustand = null;
 let brauRuehrHandler = null;
@@ -7477,6 +7481,7 @@ function openPack() {
   const fuelleAktiv   = !!aktiv.fuelle;
   const erleuchtungAktiv = !!aktiv.erleuchtung;
   const sucherBandId  = aktiv.sucher || null;
+  const runenspurAktiv = !!aktiv.runenspur;      // Trank der Runenspur: 1 Rune garantiert
   // Fülle: garantiert 1 Zusatzkarte. Sucher: eine Basiskarte wird durch die
   // garantierte Band-Karte ERSETZT (keine vierte Karte). Beides zusammen: 3 + 1.
   const anzahlKarten  = CARDS_PER_PACK + (fuelleAktiv ? 1 : 0) - (sucherBandId ? 1 : 0);
@@ -7492,6 +7497,13 @@ function openPack() {
     const isNew = !prof.cards[card.id];
     currentPackCards.push({ ...card, isNew });
     prof.cards[card.id] = (prof.cards[card.id] || 0) + 1;
+  }
+
+  /* Trank der Runenspur: eine Rune zusaetzlich, unabhaengig vom Wurf */
+  if (runenspurAktiv) {
+    const rnId = runeZufallsId();
+    runeGeben(prof, rnId);
+    currentPackCards.push({ istRune: true, rune: rnId });
   }
 
   /* Runen: Sonnenfeuer */
@@ -7522,6 +7534,7 @@ function openPack() {
   if (fuelleAktiv) delete aktiv.fuelle;
   if (erleuchtungAktiv) delete aktiv.erleuchtung;
   if (sucherBandId) delete aktiv.sucher;
+  if (runenspurAktiv) delete aktiv.runenspur;
   // Sonder-Packs: 3 verschiedene Seltenheiten oder 3 seltene Karten
   /* Runen: ohne Raritaet */
   const gezogeneRaritaeten = currentPackCards.filter(c => !c.istRune).map(c => c.rarity).filter(Boolean);
@@ -10383,7 +10396,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v137';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v140';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
