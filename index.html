@@ -2846,6 +2846,48 @@ body{
 /* In der Sammlung ist der Bildbereich 3:4 - die 9:16-Kachel muss auf die Hoehe
    gehen, sonst laeuft sie unten aus der Kachel heraus und wird abgeschnitten. */
 .collection-card-img .rahmen-kachel { height: 100%; width: auto; margin: 0 auto; }
+
+/* ---- Rahmen-Uebersicht ---- */
+.rn-rahmen-bar { display: flex; justify-content: center; margin: -10px 0 20px; }
+.rn-rahmen-btn { font-family: var(--font-serif); font-size: 12.5px; letter-spacing: .06em;
+  color: #f0e2c0; background: linear-gradient(180deg, #3a2f22, #241c14);
+  border: 1px solid #6b5836; border-radius: 22px; padding: 9px 18px; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,225,160,.16); }
+.rn-rahmen-btn b { color: #ffd98a; font-size: 14px; }
+.rn-rahmen-btn:hover { border-color: #a5843f; box-shadow: 0 0 14px rgba(197,165,90,.35); }
+
+.rn-ueber { align-items: flex-start; overflow-y: auto; padding: 20px 12px 50px;
+  background: radial-gradient(ellipse 130% 80% at 50% 0%, #16120d 0%, #0c0a08 55%, #050403 100%); }
+.rn-ueb-box { width: min(720px, 96vw); margin: 0 auto; }
+.rn-ueb-titel { font-family: var(--font-serif); font-size: 17px; letter-spacing: .10em;
+  text-transform: uppercase; color: #e0c878; text-align: center;
+  text-shadow: 0 0 16px rgba(197,165,90,.35); }
+.rn-ueb-sub { text-align: center; font-size: 12.5px; color: #b6a684; margin: 6px 0 18px; }
+.rn-ueb-sub b { color: #ffd98a; }
+.rn-ueb-gruppe { margin-bottom: 18px; padding: 10px 12px 12px; border-radius: 12px;
+  background: rgba(255,240,200,.035); border: 1px solid rgba(197,165,90,.18); }
+.rn-ueb-kopf { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+.rn-ueb-kopf img { width: 26px; height: 34px; object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+.rn-ueb-kopf .nm { font-family: var(--font-serif); font-size: 13px; letter-spacing: .08em;
+  text-transform: uppercase; color: #ecd9a8; }
+.rn-ueb-kopf .anz { margin-left: auto; font-size: 11px; color: #9c8e74; }
+.rn-ueb-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px 8px; }
+.rn-ueb-karte { cursor: pointer; text-align: center; }
+.rn-ueb-bild { border-radius: 6px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,.55);
+  transition: transform .12s ease, box-shadow .12s ease; }
+.rn-ueb-vorschau { width: 100%; }
+.rn-ueb-karte:hover .rn-ueb-bild { transform: translateY(-2px);
+  box-shadow: 0 0 12px rgba(197,165,90,.5), 0 4px 10px rgba(0,0,0,.55); }
+.rn-ueb-name { font-size: 9.5px; color: #cfc0a2; margin-top: 4px; line-height: 1.25;
+  overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; }
+.rn-ueb-stufe { font-size: 8.5px; letter-spacing: .06em; text-transform: uppercase; color: #8e7d5c; }
+.rn-ueb-fuss { text-align: center; font-size: 11px; color: #8e7d5c; margin: 4px 0 16px; line-height: 1.5; }
+.rn-ueb-knoepfe { display: flex; justify-content: center; }
+.rn-ueb-zu { padding: 10px 26px; border-radius: 9px; font-size: 13px; cursor: pointer;
+  background: rgba(243,234,217,.06); color: #cbbfa4; border: 1px solid rgba(197,165,90,.25); }
+.rn-ueb-zu:hover { background: rgba(243,234,217,.12); }
   /* RUNEN-ENDE */
 </style>
 
@@ -10396,7 +10438,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v142';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v143';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -11290,11 +11332,122 @@ function rahmenBestaetigen(cardId) {
 function rahmenFassenAusDetail() {
   var ov = document.getElementById('cardDetailOverlay');
   var cardId = ov && ov.dataset ? ov.dataset.cardId : null;
+  var ueb = document.getElementById('rnRahmenListe');
+  var ausUebersicht = false;
+  if (!cardId && ueb && ueb.classList.contains('an') && ueb.dataset.karte) {
+    cardId = ueb.dataset.karte;
+    ausUebersicht = true;
+  }
   if (!cardId) return;
   if (rahmenFassen(cardId)) {
-    showCardDetail(cardId);                 // Detail neu aufbauen
+    if (ausUebersicht) {
+      ueb.dataset.karte = '';
+      rahmenUebersichtOeffnen();            // Uebersicht neu aufbauen
+    } else {
+      showCardDetail(cardId);               // Detail neu aufbauen
+    }
     try { renderRunenkammer(); } catch (e) {}
   }
+}
+
+/* ---------- Rahmen-Uebersicht: was passt zu meinen Runen? ---------- */
+// Karten im Besitz, die der Runenvorrat JETZT fassen kann - nach Rune gruppiert
+function rahmenMoeglichMap(prof) {
+  var out = {}, id, card, rune, karten = (prof && prof.cards) || {};
+  for (id in RAHMEN_RUNE) {
+    if (!karten[id] || rahmenGefasst(prof, id)) continue;
+    card = getCardById(id);
+    if (!card || rahmenStufeFuer(card) === 0) continue;
+    rune = RAHMEN_RUNE[id];
+    if (runeAnzahl(prof, rune) < 1) continue;
+    (out[rune] = out[rune] || []).push(id);
+  }
+  return out;
+}
+function rahmenMoeglichAnzahl(prof) {
+  var m = rahmenMoeglichMap(prof), n = 0;
+  for (var k in m) n += m[k].length;
+  return n;
+}
+// Karten, denen nur noch die Rune fehlt
+function rahmenWartendMap(prof) {
+  var out = {}, id, card, rune, karten = (prof && prof.cards) || {};
+  for (id in RAHMEN_RUNE) {
+    if (!karten[id] || rahmenGefasst(prof, id)) continue;
+    card = getCardById(id);
+    if (!card || rahmenStufeFuer(card) === 0) continue;
+    rune = RAHMEN_RUNE[id];
+    if (runeAnzahl(prof, rune) >= 1) continue;
+    (out[rune] = out[rune] || []).push(id);
+  }
+  return out;
+}
+
+var RAHMEN_STUFE_KURZ = { 1: 'Kalkstaub', 2: 'Silber', 3: 'Gold', 4: 'Glasblau' };
+
+function rahmenUebersichtOeffnen() {
+  var prof = getProfile(currentProfile);
+  if (!prof) return;
+  var ov = document.getElementById('rnRahmenListe');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'rnRahmenListe';
+    ov.className = 'rn-rahmen-ov rn-ueber';
+    document.body.appendChild(ov);
+  }
+  var moeglich = rahmenMoeglichMap(prof), wartend = rahmenWartendMap(prof);
+  var gesamt = rahmenMoeglichAnzahl(prof);
+
+  var h = '<div class="rn-ueb-box">'
+        + '<div class="rn-ueb-titel">Rahmen mit deinen Runen</div>'
+        + '<div class="rn-ueb-sub">'
+        + (gesamt ? (gesamt === 1 ? 'Du kannst jetzt <b>1 Karte</b> fassen'
+                                  : 'Du kannst jetzt <b>' + gesamt + ' Karten</b> fassen')
+                  : 'Gerade passt keine Karte zu deinen Runen')
+        + '</div>';
+
+  for (var i = 0; i < RUNEN_IDS.length; i++) {
+    var rid = RUNEN_IDS[i], liste = moeglich[rid] || [];
+    if (!liste.length) continue;
+    var vorrat = runeAnzahl(prof, rid);
+    h += '<div class="rn-ueb-gruppe">'
+       + '<div class="rn-ueb-kopf"><img src="' + runenBild(rid) + '" alt="">'
+       + '<span class="nm">' + RUNEN_NAMEN[rid] + '</span>'
+       + '<span class="anz">' + vorrat + '\u00d7 im Vorrat \u00b7 '
+       + liste.length + (liste.length === 1 ? ' Karte' : ' Karten') + '</span></div>'
+       + '<div class="rn-ueb-gitter">';
+    for (var j = 0; j < liste.length; j++) {
+      var cid = liste[j], c = getCardById(cid), st = rahmenStufeFuer(c);
+      h += '<div class="rn-ueb-karte" data-karte="' + cid + '" title="' + c.name + '">'
+         + '<div class="rn-ueb-bild">' + rahmenVorschauHTML(cid, 'rn-ueb-vorschau') + '</div>'
+         + '<div class="rn-ueb-name">' + c.name + '</div>'
+         + '<div class="rn-ueb-stufe">' + (RAHMEN_STUFE_KURZ[st] || '') + '</div></div>';
+    }
+    h += '</div></div>';
+  }
+
+  var fehlt = [];
+  for (var k = 0; k < RUNEN_IDS.length; k++) {
+    var fr = RUNEN_IDS[k];
+    if (wartend[fr] && wartend[fr].length) fehlt.push(RUNEN_NAMEN[fr] + ' (' + wartend[fr].length + ')');
+  }
+  if (fehlt.length) {
+    h += '<div class="rn-ueb-fuss">Wartet noch auf eine Rune: ' + fehlt.join(' \u00b7 ') + '</div>';
+  }
+  h += '<div class="rn-ueb-knoepfe"><button class="rn-ueb-zu">Schlie\u00dfen</button></div></div>';
+
+  ov.innerHTML = h;
+  ov.classList.add('an');
+  ov.onclick = function (e) {
+    if (e.target === ov || e.target.className === 'rn-ueb-zu') ov.classList.remove('an');
+  };
+  ov.querySelectorAll('.rn-ueb-karte[data-karte]').forEach(function (el) {
+    el.onclick = function (e) {
+      e.stopPropagation();
+      ov.dataset.karte = el.dataset.karte;
+      rahmenBestaetigen(el.dataset.karte);
+    };
+  });
 }
 
 /* ---------- Ordens-Zaehler ---------- */
@@ -11358,6 +11511,12 @@ function renderRunenkammer() {
   }
   html += '</div>';
 
+  // 1b) Was kann ich mit diesen Runen rahmen?
+  var rahmenN = rahmenMoeglichAnzahl(prof);
+  html += '<div class="rn-rahmen-bar"><button class="rn-rahmen-btn" id="rnRahmenBtn">'
+        + '\ud83d\uddbc\ufe0f Rahmen: <b>' + rahmenN + '</b> '
+        + (rahmenN === 1 ? 'Karte m\u00f6glich' : 'Karten m\u00f6glich') + '</button></div>';
+
   // 2) Woerter in vier Spalten
   html += '<div class="rn-woerter">';
   for (var k = 0; k < RUNEN_KATEGORIEN.length; k++) {
@@ -11406,6 +11565,8 @@ function runenKlickBinden() {
   box.querySelectorAll('.rn-tile[data-wort]').forEach(function (el) {
     el.onclick = function () { runenSchmiedeOeffnen(el.dataset.wort); };
   });
+  var rb = document.getElementById('rnRahmenBtn');
+  if (rb) rb.onclick = function (e) { e.stopPropagation(); rahmenUebersichtOeffnen(); };
 }
 
 /* ---------- 2:1-Aufwertung direkt am Stein ---------- */
