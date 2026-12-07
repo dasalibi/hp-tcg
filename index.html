@@ -5229,8 +5229,8 @@ const TRANK_REZEPT = {
   sucher:      { 'hp-zut-002': 2, 'hp-zut-001': 1 },
   fuelle:      { 'hp-zut-005': 2, 'hp-zut-002': 1 },
   verwandlung: { 'hp-zut-004': 2, 'hp-zut-003': 1 },
-  erleuchtung: { 'hp-zut-006': 2, 'hp-zut-003': 2, 'hp-zut-005': 1 },
-  runenspur:   { 'hp-zut-004': 2, 'hp-zut-006': 1 }
+  erleuchtung: { 'hp-zut-006': 1, 'hp-zut-003': 2, 'hp-zut-005': 1 },
+  runenspur:   { 'hp-zut-004': 1, 'hp-zut-006': 2 }
 };
 function rezeptKosten(rezept)   { return Object.values(rezept || {}).reduce((a, b) => a + b, 0); }
 function rezeptErfuellt(prof, rezept) {
@@ -10396,7 +10396,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v140';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v141';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
