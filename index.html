@@ -3669,6 +3669,16 @@ body{
     </div>
 
     <div class="parent-section">
+      <h3>👥 Profil löschen</h3>
+      <p style="font-size:13px;color:var(--dark-light);margin-bottom:8px;">Entfernt ein Kind samt Karten, Aufgaben, Talern, Runen und Rahmen. Nicht rückgängig machbar!</p>
+      <div class="assign-row">
+        <select id="deleteProfileSelect"></select>
+        <button class="btn-danger btn-small" onclick="deleteProfileConfirm()">Profil löschen</button>
+      </div>
+      <p class="assign-msg" id="deleteProfileMsg"></p>
+    </div>
+
+    <div class="parent-section">
       <h3>💾 Datensicherung</h3>
       <p style="font-size:13px;color:var(--dark-light);margin-bottom:8px;">Sichert alle Profile, Karten und Aufgaben als Datei – oder stellt sie wieder her. Empfohlen: mindestens 1× pro Woche!</p>
       <div class="assign-row">
@@ -5419,6 +5429,8 @@ function getProfiles() {
 }
 
 function getProfile(name) {
+  // Ohne Namen wird KEIN Profil angelegt - sonst entstehen Geister-Profile wie "null"
+  if (!name) return { tasks:[], packs:0, cards:{}, created:Date.now() };
   if (!data.profiles[name]) {
     data.profiles[name] = { tasks:[], packs:0, cards:{}, created:Date.now() };
     save();
@@ -6574,6 +6586,27 @@ function promptNewProfile(type) {
 function selectProfile(name) {
   currentProfile = name;
   navigateTo('dashboard');
+}
+
+// Elternbereich: ein Profil vollständig entfernen
+function deleteProfileConfirm() {
+  const sel = document.getElementById('deleteProfileSelect');
+  const msg = document.getElementById('deleteProfileMsg');
+  const name = sel ? sel.value : '';
+  if (!name || !data.profiles[name]) return;
+  const rest = Object.keys(data.profiles).filter(n => n !== name);
+  if (!rest.length) {
+    if (msg) msg.textContent = 'Das letzte Profil kann nicht gelöscht werden.';
+    return;
+  }
+  if (!confirm('Profil "' + name + '" wirklich löschen?\n\nKarten, Aufgaben, Taler, Runen und Rahmen dieses Kindes werden entfernt. Das lässt sich nicht rückgängig machen.')) return;
+  delete data.profiles[name];
+  // offene Tausch-Angebote dieses Profils mit entfernen
+  if (Array.isArray(data.tradeOffers)) data.tradeOffers = data.tradeOffers.filter(o => o.from !== name);
+  if (currentProfile === name) currentProfile = null;
+  save();
+  renderParentArea();
+  if (msg) msg.textContent = 'Profil "' + name + '" gelöscht.';
 }
 
 // Ring-Helfer: setzt Fortschritt im Kreis (r=28 → Umfang 176)
@@ -9401,7 +9434,7 @@ function renderParentArea() {
   selectDiv.innerHTML = '';
 
   // Populate assign dropdowns
-  ['assignPackProfile','assignCardProfile','removeCardProfile','assignTokenProfile','assignTrankProfile','streakProfileSelect','muffFarbeProfile'].forEach(id => {
+  ['assignPackProfile','assignCardProfile','removeCardProfile','assignTokenProfile','assignTrankProfile','streakProfileSelect','muffFarbeProfile','deleteProfileSelect'].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
     sel.innerHTML = '';
@@ -10438,7 +10471,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v145';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v146';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -11556,7 +11589,7 @@ function renderRunenkammer() {
     // vierte Spalte: dritte Kachel liegt unter Nebel
     if (kat === 'haussegen') {
       html += '<div class="rn-wort verhuellt"><div class="rn-tile">'
-            + '<img src="runen/3d/astra/V2-leer.jpg" alt="">'
+            + '<img src="' + RUNEN_LEER + '" alt="">'
             + '<span class="rn-nebel n1"></span><span class="rn-nebel n2"></span>'
             + '<span class="rn-nebel n3"></span></div></div>';
     }
@@ -11644,7 +11677,7 @@ function runenSchmiedeOeffnen(wortId) {
 
   var box = document.createElement('div');
   box.className = 'rn-sch';
-  box.innerHTML = '<img class="rn-sch-stein" src="runen/3d/astra/V2-leer.jpg" alt="">'
+  box.innerHTML = '<img class="rn-sch-stein" src="' + RUNEN_LEER + '" alt="">'
                 + '<div class="rn-glut"></div>'
                 + '<canvas class="rn-mal"></canvas>'
                 + '<img class="rn-sch-wort" src="' + runenWortBild(wortId) + '" alt="">'
