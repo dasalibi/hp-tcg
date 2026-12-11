@@ -2975,6 +2975,12 @@ body{
   padding:7px 2px;border-bottom:1px solid rgba(197,165,90,.13)}
 .jahr-zeile:last-child{border-bottom:none}
 .jahr-zeile b{color:#f0dca0;font-weight:600}
+.jahr-aufgaben{margin-top:2px}
+.jahr-aufgabe{display:flex;align-items:baseline;gap:10px;padding:6px 2px;
+  border-bottom:1px solid rgba(197,165,90,.13)}
+.jahr-aufgabe:last-child{border-bottom:none}
+.jahr-aufgabe .l{flex:1;font-size:13px;color:#d9cbb0}
+.jahr-aufgabe .n{font-family:var(--font-serif);font-size:13.5px;color:#ffd98a;white-space:nowrap}
 .jahr-schluss{text-align:center;font-family:var(--font-serif);font-size:14px;color:#c9b183;margin:24px 0 16px;line-height:1.6}
 .jahr-zu{display:block;margin:0 auto;padding:11px 30px;border-radius:10px;cursor:pointer;font-size:13px;
   background:rgba(243,234,217,.06);color:#cbbfa4;border:1px solid rgba(197,165,90,.3);font-family:inherit}
@@ -6803,6 +6809,7 @@ function braueTrankAusfuehren(id) {
   traenkeVon(prof)[id] = (traenkeVon(prof)[id] || 0) + 1;
   prof.brews = prof.brews || {};                 // Zähler für die Tränke-Orden
   prof.brews[id] = (prof.brews[id] || 0) + 1;
+  logEreignis(prof, 'trank', id);
   save();
   renderSicher(renderPotions, 'potions');
   const freshAch = checkAchievements(prof);      // neue Orden sofort freischalten + feiern
@@ -7194,22 +7201,28 @@ function jahrDaten(prof, jahr) {
   const runenArten = Object.keys(runen).length;
   const woerter = Object.keys(prof.runenWoerter || {}).length;
   const rahmen = Object.keys(prof.rahmen || {}).length;
-  const traene = Object.keys(prof.traenke || {}).reduce((a, k) => a + (prof.traenke[k] || 0), 0);
+  // selbst gebraute Tränke (prof.brews zählt nur eigene; Familien-Bonus hat einen eigenen Zähler)
+  let gebraut = 0, gebrautSorten = 0;
+  Object.keys(prof.brews || {}).forEach(k => {
+    const n = prof.brews[k] || 0;
+    if (n > 0) { gebraut += n; gebrautSorten++; }
+  });
   const packs = (prof.packsOpened || 0) + (prof.bonusPacks || 0);
   const orde = Object.keys(prof.achievements || {}).length;
 
-  // Adventslichter dieses Jahres
-  let lichter = 0;
-  if (prof.adventskalender && Array.isArray(prof.adventskalender.lichter)) {
-    if (!prof.adventskalender.jahr || prof.adventskalender.jahr === jahr) lichter = prof.adventskalender.lichter.length;
-  }
   const tausch = prof.tradesDone || 0;      // zählt das Spiel selbst mit
 
+  // Aufgaben nach Häufigkeit sortiert (12× Instrument geübt, 10× Tisch gedeckt ...)
+  const aufgabenListe = Object.keys(labelN)
+    .map(l => ({ label: l, n: labelN[l] }))
+    .sort((a2, b2) => b2.n - a2.n || a2.label.localeCompare(b2.label, 'de'));
+
   return { jahr: jahr, aufgaben: aufgaben, monate: monate, aktiveTage: tageSortiert.length,
-           laengsteSerie: laengste, topLabel: topLabel, topN: topN, arten: Object.keys(labelN).length,
+           laengsteSerie: laengste, aufgabenListe: aufgabenListe,
            kartenGesamt: kartenGesamt, kartenVerschieden: kartenVerschieden, zutaten: zutaten,
            runenGesamt: runenGesamt, runenArten: runenArten, woerter: woerter, rahmen: rahmen,
-           traene: traene, packs: packs, orde: orde, lichter: lichter, tausch: tausch };
+           packs: packs, orde: orde, tausch: tausch,
+           gebraut: gebraut, gebrautSorten: gebrautSorten };
 }
 
 var JAHR_MONATE = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
@@ -7251,6 +7264,16 @@ function jahrRueckblickOeffnen() {
     html += '<div class="jahr-zeile"><span>Noch keine Aufgabe in diesem Jahr eingetragen.</span></div>';
   }
 
+  // Welche Aufgaben wie oft
+  if (d.aufgabenListe && d.aufgabenListe.length) {
+    html += '<div class="jahr-kap">Deine Aufgaben</div><div class="jahr-aufgaben">';
+    d.aufgabenListe.forEach(function (a2) {
+      html += '<div class="jahr-aufgabe"><span class="l">' + a2.label + '</span>'
+            + '<span class="n">' + a2.n + '×</span></div>';
+    });
+    html += '</div>';
+  }
+
   html += '<div class="jahr-kap">Was du gesammelt hast</div><div class="jahr-grid">'
     + '<div class="jahr-kachel"><div class="z">' + d.kartenVerschieden + '</div><div class="b">verschiedene Karten</div></div>'
     + '<div class="jahr-kachel"><div class="z">' + d.kartenGesamt + '</div><div class="b">Karten insgesamt</div></div>'
@@ -7259,16 +7282,15 @@ function jahrRueckblickOeffnen() {
     + '</div>';
 
   let zeilen = '';
-  if (d.topLabel) zeilen += '<div class="jahr-zeile"><span>Fleißigste Aufgabe</span><b>' + d.topLabel + ' (' + d.topN + '×)</b></div>';
-  if (d.arten) zeilen += '<div class="jahr-zeile"><span>Verschiedene Aufgabenarten</span><b>' + d.arten + '</b></div>';
   if (d.woerter) zeilen += '<div class="jahr-zeile"><span>Runenwörter geschmiedet</span><b>' + d.woerter + '</b></div>';
-  if (d.traene) zeilen += '<div class="jahr-zeile"><span>Tränke im Regal</span><b>' + d.traene + '</b></div>';
+  if (d.gebraut) zeilen += '<div class="jahr-zeile"><span>Tränke gebraut</span><b>' + d.gebraut
+      + (d.gebrautSorten > 1 ? ' (' + d.gebrautSorten + ' Sorten)' : '') + '</b></div>';
   if (d.packs) zeilen += '<div class="jahr-zeile"><span>Packs geöffnet</span><b>' + d.packs + '</b></div>';
   if (d.zutaten) zeilen += '<div class="jahr-zeile"><span>Zutaten gesammelt</span><b>' + d.zutaten + '</b></div>';
-  if (d.lichter) zeilen += '<div class="jahr-zeile"><span>Lichter am Adventssee</span><b>' + d.lichter + ' von 24</b></div>';
   if (d.tausch) zeilen += '<div class="jahr-zeile"><span>Tauschgeschäfte</span><b>' + d.tausch + '</b></div>';
-  if (d.orde) zeilen += '<div class="jahr-zeile"><span>Orden erreicht</span><b>' + d.orde + '</b></div>';
+  if (d.orde) zeilen += '<div class="jahr-zeile"><span>Orden freigeschaltet</span><b>' + d.orde + '</b></div>';
   if (zeilen) html += '<div class="jahr-kap">Im Einzelnen</div>' + zeilen;
+
 
   html += '<div class="jahr-schluss">Auf ein neues Jahr voller Zauber.</div>'
     + '<button class="jahr-zu" onclick="jahrRueckblickSchliessen()">Schließen</button>';
@@ -10697,7 +10719,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v147';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v148';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
