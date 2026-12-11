@@ -2925,6 +2925,60 @@ body{
 .muff-knopf.leise{background:rgba(18,11,5,.6);color:#e8cd8a;border:1px solid rgba(197,165,90,.5)}
 #bottomNav.acht .nav-item{padding:6px 9px;font-size:12px}
 #bottomNav.acht .nav-item span{white-space:nowrap}
+/* ---- Jahresrückblick: schwebendes Icon + Rückblickseite ---- */
+.jahr-fab{position:fixed;right:16px;bottom:104px;z-index:1200;display:none;align-items:center;gap:8px;
+  padding:10px 14px 10px 11px;border-radius:26px;cursor:pointer;font-family:var(--font-serif);
+  color:#2a1a08;background:linear-gradient(160deg,#f5e4b0,#d8b45c 55%,#b98f2e);
+  border:1px solid #8f6f22;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 22px rgba(224,200,120,.35);
+  animation:jahrSchwebe 3.6s ease-in-out infinite;}
+.jahr-fab.an{display:inline-flex}
+.jahr-fab svg{width:22px;height:22px;stroke:#3a2408;flex-shrink:0}
+.jahr-fab-txt{display:flex;flex-direction:column;line-height:1.05;text-align:left}
+.jahr-fab-txt b{font-size:12.5px;letter-spacing:.05em}
+.jahr-fab-txt i{font-style:normal;font-size:9.5px;letter-spacing:.10em;text-transform:uppercase;opacity:.72}
+.jahr-fab::after{content:"";position:absolute;inset:-3px;border-radius:28px;pointer-events:none;
+  box-shadow:0 0 0 1px rgba(240,220,160,.25) inset}
+@keyframes jahrSchwebe{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(-.6deg)}}
+@media (prefers-reduced-motion: reduce){.jahr-fab{animation:none}}
+
+.jahr-ov{position:fixed;inset:0;z-index:2400;display:none;align-items:flex-start;justify-content:center;
+  overflow-y:auto;padding:18px 12px 60px;
+  background:radial-gradient(ellipse 130% 80% at 50% 0%,#1a1409 0%,#0d0a07 55%,#050403 100%);}
+.jahr-ov.an{display:flex}
+.jahr-box{width:min(560px,96vw);margin:0 auto;color:#f3ead9}
+.jahr-titel{font-family:var(--font-serif);text-align:center;font-size:20px;letter-spacing:.16em;
+  text-transform:uppercase;color:#e0c878;text-shadow:0 0 18px rgba(197,165,90,.4)}
+.jahr-name{text-align:center;font-size:13px;color:#b6a684;margin-top:2px}
+.jahr-zier{display:flex;align-items:center;justify-content:center;gap:10px;color:#8e7d5c;margin:10px 0 16px}
+.jahr-zier i{display:block;width:60px;height:1px;background:linear-gradient(90deg,transparent,#8e7d5c)}
+.jahr-zier i:last-child{background:linear-gradient(90deg,#8e7d5c,transparent)}
+.jahr-hero{text-align:center;margin-bottom:18px}
+.jahr-hero .nr{font-family:var(--font-serif);font-size:46px;line-height:1;color:#ffd98a;
+  text-shadow:0 0 26px rgba(224,200,120,.45)}
+.jahr-hero .lb{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#9c8e74;margin-top:6px}
+.jahr-hero .zt{font-size:12px;color:#b6a684;margin-top:6px}
+.jahr-kap{font-family:var(--font-serif);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:#c9b183;margin:20px 0 8px}
+.jahr-monate{display:flex;align-items:flex-end;gap:5px;height:104px;padding:0 2px}
+.jahr-m{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.jahr-m .bar{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#f0dca0,#a8842c);
+  min-height:3px;box-shadow:0 0 10px rgba(224,200,120,.28)}
+.jahr-m.jetzt .bar{background:linear-gradient(180deg,#fff3c8,#e0b84a);box-shadow:0 0 16px rgba(255,220,140,.6)}
+.jahr-m .n{font-size:9px;color:#8e7d5c;margin-top:4px}
+.jahr-m .v{font-size:9px;color:#c9b183;margin-bottom:3px;min-height:11px}
+.jahr-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.jahr-kachel{padding:12px 13px;border-radius:12px;background:rgba(255,240,200,.04);
+  border:1px solid rgba(197,165,90,.20)}
+.jahr-kachel .z{font-family:var(--font-serif);font-size:22px;color:#ffd98a;line-height:1}
+.jahr-kachel .b{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#9c8e74;margin-top:5px}
+.jahr-zeile{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#d9cbb0;
+  padding:7px 2px;border-bottom:1px solid rgba(197,165,90,.13)}
+.jahr-zeile:last-child{border-bottom:none}
+.jahr-zeile b{color:#f0dca0;font-weight:600}
+.jahr-schluss{text-align:center;font-family:var(--font-serif);font-size:14px;color:#c9b183;margin:24px 0 16px;line-height:1.6}
+.jahr-zu{display:block;margin:0 auto;padding:11px 30px;border-radius:10px;cursor:pointer;font-size:13px;
+  background:rgba(243,234,217,.06);color:#cbbfa4;border:1px solid rgba(197,165,90,.3);font-family:inherit}
+.jahr-zu:hover{background:rgba(243,234,217,.12)}
 </style>
 </head>
 <body>
@@ -3099,6 +3153,20 @@ body{
 
   <!-- Halloween-Edition (nur während der Saison sichtbar) -->
   <div id="halShop" style="display:none;"></div>
+
+  <!-- Jahresrückblick: schwebendes Icon, vom 1.12. bis 31.12. -->
+  <button class="jahr-fab" id="jahrFab" type="button" onclick="jahrRueckblickOeffnen()">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5"/><path d="M21.5 2.5v6h-6"/>
+      <path d="M12 7v5l3.5 2"/>
+    </svg>
+    <span class="jahr-fab-txt"><b>Dein Jahr</b><i>Rückblick</i></span>
+  </button>
+</div>
+
+<!-- ==================== OVERLAY: Jahresrückblick ==================== -->
+<div class="jahr-ov" id="jahrOv">
+  <div class="jahr-box" id="jahrBox"></div>
 </div>
 
 <!-- ==================== SCREEN: PACKS ==================== -->
@@ -5706,6 +5774,7 @@ function navigateTo(screen) {
     document.getElementById('screen-dashboard').classList.add('active');
     renderSicher(renderDashboard, 'dashboard');
     renderSicher(renderAdventEntry, 'advent-entry');
+    renderSicher(renderJahrFab, 'jahr-fab');
     setTimeout(function () { try { muffTagesgruss(getProfile(currentProfile)); } catch (e) {} }, 900);
   } else if (screen === 'packs') {
     document.getElementById('screen-packs').classList.add('active');
@@ -7067,6 +7136,156 @@ function zeigeAufgeschobeneOrden(name) {
   queueAchievementPopups(orden);
 }
 
+/* ===================== JAHRESRÜCKBLICK ===================== */
+// Ereignis-Log: ab jetzt wird jedes Sammeln mit Datum notiert (für spätere Jahre)
+function logEreignis(prof, typ, id) {
+  if (!prof) return;
+  if (!Array.isArray(prof.log)) prof.log = [];
+  prof.log.push({ t: Date.now(), typ: typ, id: id || null });
+  if (prof.log.length > 800) prof.log = prof.log.slice(-800);
+}
+
+function jahrAktiv() {
+  return new Date().getMonth() === 11;          // 1. bis 31. Dezember
+}
+
+// Kennzahlen eines Kalenderjahres aus den Profildaten
+function jahrDaten(prof, jahr) {
+  jahr = jahr || new Date().getFullYear();
+  const prefix = jahr + '-';
+  const monate = [0,0,0,0,0,0,0,0,0,0,0,0];
+  const tage = {}, labelN = {};
+  let aufgaben = 0, topLabel = '', topN = 0;
+  (prof.tasks || []).forEach(t => {
+    if (!t || typeof t.date !== 'string' || t.date.indexOf(prefix) !== 0) return;
+    const m = parseInt(t.date.slice(5, 7), 10) - 1;
+    if (m >= 0 && m < 12) monate[m]++;
+    tage[t.date] = 1;
+    aufgaben++;
+    if (t.label) {
+      labelN[t.label] = (labelN[t.label] || 0) + 1;
+      if (labelN[t.label] > topN) { topN = labelN[t.label]; topLabel = t.label; }
+    }
+  });
+  // längste Serie aufeinanderfolgender Tage
+  const tageSortiert = Object.keys(tage).sort();
+  let serie = 0, laengste = 0, vorher = null;
+  tageSortiert.forEach(d => {
+    const ms = Date.parse(d + 'T00:00:00');
+    serie = (vorher !== null && (ms - vorher) === 86400000) ? serie + 1 : 1;
+    if (serie > laengste) laengste = serie;
+    vorher = ms;
+  });
+
+  // Karten (ohne Zutaten)
+  const cards = prof.cards || {};
+  let kartenGesamt = 0, kartenVerschieden = 0, zutaten = 0;
+  Object.keys(cards).forEach(id => {
+    const c = getCardById(id) || {};
+    if (c.zutat || istZutatId(id)) { zutaten += cards[id] || 0; return; }
+    kartenGesamt += cards[id] || 0;
+    kartenVerschieden++;
+  });
+
+  // Runen, Wörter, Rahmen, Tränke, Packs
+  const runen = prof.runen || {};
+  let runenGesamt = 0;
+  Object.keys(runen).forEach(k => { runenGesamt += runen[k] || 0; });
+  const runenArten = Object.keys(runen).length;
+  const woerter = Object.keys(prof.runenWoerter || {}).length;
+  const rahmen = Object.keys(prof.rahmen || {}).length;
+  const traene = Object.keys(prof.traenke || {}).reduce((a, k) => a + (prof.traenke[k] || 0), 0);
+  const packs = (prof.packsOpened || 0) + (prof.bonusPacks || 0);
+  const orde = Object.keys(prof.achievements || {}).length;
+
+  // Adventslichter dieses Jahres
+  let lichter = 0;
+  if (prof.adventskalender && Array.isArray(prof.adventskalender.lichter)) {
+    if (!prof.adventskalender.jahr || prof.adventskalender.jahr === jahr) lichter = prof.adventskalender.lichter.length;
+  }
+  const tausch = prof.tradesDone || 0;      // zählt das Spiel selbst mit
+
+  return { jahr: jahr, aufgaben: aufgaben, monate: monate, aktiveTage: tageSortiert.length,
+           laengsteSerie: laengste, topLabel: topLabel, topN: topN, arten: Object.keys(labelN).length,
+           kartenGesamt: kartenGesamt, kartenVerschieden: kartenVerschieden, zutaten: zutaten,
+           runenGesamt: runenGesamt, runenArten: runenArten, woerter: woerter, rahmen: rahmen,
+           traene: traene, packs: packs, orde: orde, lichter: lichter, tausch: tausch };
+}
+
+var JAHR_MONATE = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+
+function renderJahrFab() {
+  const btn = document.getElementById('jahrFab');
+  if (!btn) return;
+  btn.classList.toggle('an', !!(currentProfile && jahrAktiv()));
+}
+
+function jahrRueckblickOeffnen() {
+  const prof = currentProfile ? getProfile(currentProfile) : null;
+  if (!prof) return;
+  const d = jahrDaten(prof, new Date().getFullYear());
+  const jetztMonat = new Date().getMonth();
+  const maxM = Math.max.apply(null, d.monate.concat([1]));
+
+  let monate = '';
+  for (let i = 0; i < 12; i++) {
+    const h = Math.round(d.monate[i] / maxM * 72) + (d.monate[i] ? 3 : 0);
+    monate += '<div class="jahr-m' + (i === jetztMonat ? ' jetzt' : '') + '">'
+            + '<span class="v">' + (d.monate[i] || '') + '</span>'
+            + '<div class="bar" style="height:' + h + 'px"></div>'
+            + '<span class="n">' + JAHR_MONATE[i] + '</span></div>';
+  }
+
+  let html = '<div class="jahr-titel">Dein Jahr ' + d.jahr + '</div>'
+    + '<div class="jahr-name">' + currentProfile + '</div>'
+    + '<div class="jahr-zier"><i></i>✦<i></i></div>'
+    + '<div class="jahr-hero"><div class="nr">' + d.aufgaben + '</div>'
+    + '<div class="lb">' + (d.aufgaben === 1 ? 'Aufgabe' : 'Aufgaben') + ' erledigt</div>'
+    + (d.aktiveTage ? '<div class="zt">an ' + d.aktiveTage + (d.aktiveTage === 1 ? ' Tag' : ' Tagen')
+        + (d.laengsteSerie > 1 ? ' · längste Serie ' + d.laengsteSerie + ' Tage' : '') + '</div>' : '')
+    + '</div>';
+
+  if (d.aufgaben) {
+    html += '<div class="jahr-kap">Deine Aufgaben im Jahr</div><div class="jahr-monate">' + monate + '</div>';
+  } else {
+    html += '<div class="jahr-zeile"><span>Noch keine Aufgabe in diesem Jahr eingetragen.</span></div>';
+  }
+
+  html += '<div class="jahr-kap">Was du gesammelt hast</div><div class="jahr-grid">'
+    + '<div class="jahr-kachel"><div class="z">' + d.kartenVerschieden + '</div><div class="b">verschiedene Karten</div></div>'
+    + '<div class="jahr-kachel"><div class="z">' + d.kartenGesamt + '</div><div class="b">Karten insgesamt</div></div>'
+    + '<div class="jahr-kachel"><div class="z">' + d.runenGesamt + '</div><div class="b">Runen gefunden</div></div>'
+    + '<div class="jahr-kachel"><div class="z">' + d.rahmen + '</div><div class="b">Karten gefasst</div></div>'
+    + '</div>';
+
+  let zeilen = '';
+  if (d.topLabel) zeilen += '<div class="jahr-zeile"><span>Fleißigste Aufgabe</span><b>' + d.topLabel + ' (' + d.topN + '×)</b></div>';
+  if (d.arten) zeilen += '<div class="jahr-zeile"><span>Verschiedene Aufgabenarten</span><b>' + d.arten + '</b></div>';
+  if (d.woerter) zeilen += '<div class="jahr-zeile"><span>Runenwörter geschmiedet</span><b>' + d.woerter + '</b></div>';
+  if (d.traene) zeilen += '<div class="jahr-zeile"><span>Tränke im Regal</span><b>' + d.traene + '</b></div>';
+  if (d.packs) zeilen += '<div class="jahr-zeile"><span>Packs geöffnet</span><b>' + d.packs + '</b></div>';
+  if (d.zutaten) zeilen += '<div class="jahr-zeile"><span>Zutaten gesammelt</span><b>' + d.zutaten + '</b></div>';
+  if (d.lichter) zeilen += '<div class="jahr-zeile"><span>Lichter am Adventssee</span><b>' + d.lichter + ' von 24</b></div>';
+  if (d.tausch) zeilen += '<div class="jahr-zeile"><span>Tauschgeschäfte</span><b>' + d.tausch + '</b></div>';
+  if (d.orde) zeilen += '<div class="jahr-zeile"><span>Orden erreicht</span><b>' + d.orde + '</b></div>';
+  if (zeilen) html += '<div class="jahr-kap">Im Einzelnen</div>' + zeilen;
+
+  html += '<div class="jahr-schluss">Auf ein neues Jahr voller Zauber.</div>'
+    + '<button class="jahr-zu" onclick="jahrRueckblickSchliessen()">Schließen</button>';
+
+  const box = document.getElementById('jahrBox');
+  box.innerHTML = html;
+  const ov = document.getElementById('jahrOv');
+  ov.classList.add('an');
+  ov.scrollTop = 0;
+  ov.onclick = function (ev) { if (ev.target === ov) jahrRueckblickSchliessen(); };
+}
+
+function jahrRueckblickSchliessen() {
+  const ov = document.getElementById('jahrOv');
+  if (ov) ov.classList.remove('an');
+}
+
 function renderDashboard() {
   if (!currentProfile) return;
   const prof = getProfile(currentProfile);
@@ -7612,6 +7831,11 @@ function openPack() {
   if (runenspurAktiv) delete aktiv.runenspur;
   // Sonder-Packs: 3 verschiedene Seltenheiten oder 3 seltene Karten
   /* Runen: ohne Raritaet */
+  // Ereignis-Log: nur Karten - Runen werden schon in runeGeben() vermerkt
+  currentPackCards.forEach(function (c) {
+    if (c && !c.istRune && c.id && !(getCardById(c.id) || {}).zutat) logEreignis(prof, 'karte', c.id);
+  });
+
   const gezogeneRaritaeten = currentPackCards.filter(c => !c.istRune).map(c => c.rarity).filter(Boolean);
   if (new Set(gezogeneRaritaeten).size >= 3) prof.packTriRarities = 1;
   if (gezogeneRaritaeten.filter(r => r === 'rare').length >= 3) prof.packsWith3Rare = 1;
@@ -9947,6 +10171,8 @@ function confirmTradeAccept() {
   offers.splice(idx, 1);
   myProf.tradesDone = (myProf.tradesDone || 0) + 1;
   theirProf.tradesDone = (theirProf.tradesDone || 0) + 1;
+  logEreignis(myProf, 'tausch', null);
+  logEreignis(theirProf, 'tausch', null);
   const freshAch = checkAchievements(myProf);
   checkAchievements(theirProf);
   save();
@@ -10471,7 +10697,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v146';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v147';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -11175,6 +11401,7 @@ function runeAnzahl(prof, id) { return runenVorrat(prof)[id] || 0; }
 function runeGeben(prof, id) {
   var r = runenVorrat(prof); r[id] = (r[id] || 0) + 1;
   prof.runenGefunden = (prof.runenGefunden || 0) + 1;   // Lebenszeit-Zaehler fuer die Orden
+  if (typeof logEreignis === 'function') logEreignis(prof, 'rune', id);
 }
 function runenWert(id) { return Math.pow(2, RUNEN_IDS.indexOf(id)); }
 function runeZufallsId() {
@@ -11320,6 +11547,7 @@ function rahmenFassen(cardId) {
   r[rune] = r[rune] - 1;
   if (r[rune] <= 0) delete r[rune];
   rahmenVorrat(prof)[cardId] = true;
+  if (typeof logEreignis === 'function') logEreignis(prof, 'rahmen', cardId);
   save();
   return true;
 }
@@ -11819,6 +12047,7 @@ function runenFertig(box, def, cv) {
   runenWoerterVon(prof)[def.id] = true;
   var akt = runenAktivVon(prof);
   if ((akt[def.kat] || 0) < def.stufe) akt[def.kat] = def.stufe;
+  if (typeof logEreignis === 'function') logEreignis(prof, 'wort', def.id);
   save();
 
   box.classList.add('fertig');
