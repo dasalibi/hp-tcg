@@ -2984,6 +2984,23 @@ body{
   padding:7px 2px;border-bottom:1px solid rgba(197,165,90,.13)}
 .jahr-zeile:last-child{border-bottom:none}
 .jahr-zeile b{color:#f0dca0;font-weight:600}
+.aura-toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);z-index:2600;
+  display:flex;align-items:center;gap:11px;max-width:min(440px,92vw);
+  padding:10px 16px 10px 12px;border-radius:14px;pointer-events:none;opacity:0;
+  background:linear-gradient(160deg,rgba(46,36,16,.97),rgba(22,16,8,.97));
+  border:1px solid rgba(224,200,120,.55);
+  box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 34px rgba(224,200,120,.28);
+  transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .32s ease}
+.aura-toast.an{transform:translate(-50%,0);opacity:1}
+.aura-toast-sigil{flex-shrink:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  font-size:15px;color:#ffe9a8;background:radial-gradient(circle at 45% 35%,rgba(255,226,150,.35),rgba(255,214,130,.08));
+  border:1px solid rgba(255,222,150,.55);box-shadow:0 0 16px rgba(255,214,130,.45);
+  animation:auraPuls 1.7s ease-in-out infinite}
+.aura-toast-sigil.runen{font-size:17px;font-family:var(--font-serif);letter-spacing:.06em}
+@keyframes auraPuls{0%,100%{box-shadow:0 0 10px rgba(255,214,130,.35)}50%{box-shadow:0 0 22px rgba(255,214,130,.75)}}
+.aura-toast-titel{font-family:var(--font-serif);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:#ffd98a}
+.aura-toast-wirkung{font-size:12.5px;color:#e6d6b4;margin-top:2px;line-height:1.3}
+@media (prefers-reduced-motion: reduce){.aura-toast-sigil{animation:none}.aura-toast{transition:none}}
 .jahr-aufgaben{margin-top:2px}
 .jahr-aufgabe{display:flex;align-items:baseline;gap:10px;padding:6px 2px;
   border-bottom:1px solid rgba(197,165,90,.13)}
@@ -3177,6 +3194,15 @@ body{
     </svg>
     <span class="jahr-fab-txt"><b>Dein Jahr</b><i>Rückblick</i></span>
   </button>
+</div>
+
+<!-- ==================== AURA-PROC (Runenwort greift) ==================== -->
+<div class="aura-toast" id="auraToast" aria-live="polite">
+  <div class="aura-toast-sigil" id="auraSigil">✦</div>
+  <div class="aura-toast-txt">
+    <div class="aura-toast-titel" id="auraTitel"></div>
+    <div class="aura-toast-wirkung" id="auraWirkung"></div>
+  </div>
 </div>
 
 <!-- ==================== OVERLAY: Jahresrückblick ==================== -->
@@ -5549,6 +5575,43 @@ function getWeekChallenge() {
   return data.weekChallenge;
 }
 
+// Eine Aura (Runenwort) greift: kurz sichtbar machen, welches Wort gerade gewirkt hat.
+var auraToastTimer = null;
+function auraProc(kat, wirkung) {
+  const box = document.getElementById('auraToast');
+  if (!box) return;
+  const prof = currentProfile ? getProfile(currentProfile) : null;
+  const stufe = (prof && typeof runenStufe === 'function') ? runenStufe(prof, kat) : 0;
+  let def = null;
+  if (typeof RUNEN_WOERTER !== 'undefined') {
+    def = RUNEN_WOERTER.find(function (w) { return w.kat === kat && w.stufe === stufe; })
+       || RUNEN_WOERTER.find(function (w) { return w.kat === kat; });
+  }
+  const katName = (function () {
+    if (typeof RUNEN_KATS !== 'undefined') {
+      const e = RUNEN_KATS.find(function (k) { return k[0] === kat; });
+      if (e) return e[1];
+    }
+    return kat.charAt(0).toUpperCase() + kat.slice(1);
+  })();
+  const titel = def ? def.name : katName;
+  document.getElementById('auraTitel').textContent = titel;
+  document.getElementById('auraWirkung').textContent = wirkung;
+
+  // Sigil: die Runen des Wortes, sonst ein Stern
+  const sig = document.getElementById('auraSigil');
+  let zeichen = '';
+  if (def && typeof RUNEN_ZEICHEN !== 'undefined') {
+    (def.runen || []).forEach(function (r) { zeichen += (RUNEN_ZEICHEN[r] || ''); });
+  }
+  if (zeichen) { sig.textContent = zeichen; sig.classList.add('runen'); }
+  else { sig.textContent = '✦'; sig.classList.remove('runen'); }
+
+  box.classList.add('an');
+  clearTimeout(auraToastTimer);
+  auraToastTimer = setTimeout(function () { box.classList.remove('an'); }, 3600);
+}
+
 function renderWeekChallenge() {
   const wc = getWeekChallenge();
   const box = document.getElementById('weekChallenge');
@@ -5580,6 +5643,11 @@ function renderWeekChallenge() {
     hint.textContent = '✅ Dein Band-Pack ist eingelöst! Nächste Woche geht es weiter!';
   } else {
     hint.textContent = `Noch ${Math.max(0, rnZiel - wc.count)} Aufgaben bis zum Familien-Pack für alle! 🎁`;
+  }
+  // Haussegen sichtbar machen: das Wochenziel ist bereits gesenkt
+  const hAbzug = (typeof runenHaussegenAbzug === 'function') ? runenHaussegenAbzug() : 0;
+  if (hAbzug > 0 && hint && hint.textContent.indexOf('Haussegen') < 0) {
+    hint.textContent += ` · ✦ Haussegen: Ziel −${hAbzug}`;
   }
 }
 
@@ -6812,7 +6880,9 @@ function braueTrankAusfuehren(id) {
     if (rnZut.length) {
       const zurueck = rnZut[Math.floor(Math.random() * rnZut.length)];
       prof.cards[zurueck] = (prof.cards[zurueck] || 0) + 1;
-      window.__rnZutatZurueck = (getCardById(zurueck) || {}).name || zurueck;
+      const rnZurueckName = (getCardById(zurueck) || {}).name || zurueck;
+      window.__rnZutatZurueck = rnZurueckName;
+      setTimeout(function () { auraProc('kesselbund', 'Die Zutat ' + rnZurueckName + ' fand den Weg in den Kessel zurück.'); }, 420);
     }
   }
   traenkeVon(prof)[id] = (traenkeVon(prof)[id] || 0) + 1;
@@ -7645,6 +7715,7 @@ function completeTask(label) {
         /* Runen: Frostwall */
         const rnVerziehen = runenFrostwallPruefen(prof, today);
         prof.instrumentStreak = rnVerziehen ? (prof.instrumentStreak || 0) + 1 : 1;
+        if (rnVerziehen) auraProc('frostwall', 'Ein verpasster Tag zählt nicht — deine Serie läuft weiter.');
       }
       prof.lastInstrumentDate = today;
 
@@ -7839,6 +7910,7 @@ function openPack() {
       const rnKarte = rnPool[Math.floor(Math.random() * rnPool.length)];
       currentPackCards.push({ ...rnKarte, isNew: !prof.cards[rnKarte.id] });
       prof.cards[rnKarte.id] = (prof.cards[rnKarte.id] || 0) + 1;
+      auraProc('sonnenfeuer', 'Das Bündel gab eine Karte mehr her: ' + rnKarte.name + '.');
     }
   }
   // Trank des Suchers: zusaetzlich 1 garantierte Karte aus dem gewaehlten Album
@@ -10728,7 +10800,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v152';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v153';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -11446,6 +11518,9 @@ function muffZutat(id) {
 
 var RUNEN_IDS = ['fehu', 'uruz', 'thurisaz', 'ansuz', 'raidho', 'kaunan',
                  'gebo', 'wunjo', 'hagalaz', 'naudhiz', 'isa', 'jera'];
+// Runenzeichen (Unicode) - fuer kurze Anzeigen wie die Aura-Meldung
+var RUNEN_ZEICHEN = { fehu: 'ᚠ', uruz: 'ᚢ', thurisaz: 'ᚦ', ansuz: 'ᚨ', raidho: 'ᚱ', kaunan: 'ᚲ',
+                      gebo: 'ᚷ', wunjo: 'ᚹ', hagalaz: 'ᚺ', naudhiz: 'ᚾ', isa: 'ᛁ', jera: 'ᛃ' };
 var RUNEN_NAMEN = { fehu: 'Fehu', uruz: 'Uruz', thurisaz: 'Thurisaz', ansuz: 'Ansuz',
                     raidho: 'Raidho', kaunan: 'Kaunan', gebo: 'Gebo', wunjo: 'Wunjo',
                     hagalaz: 'Hagalaz', naudhiz: 'Naudhiz', isa: 'Isa', jera: 'Jera' };
