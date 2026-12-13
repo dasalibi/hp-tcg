@@ -2901,7 +2901,15 @@ body{
 .muff-inhalt{position:relative;z-index:2;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:12px 18px 84px}
 .muff-titel{font-family:Georgia,'Times New Roman',serif;font-size:20px;color:#f0dca0;text-align:center;letter-spacing:.06em}
 .muff-unter{text-align:center;font-size:11.5px;color:rgba(243,234,217,.62);margin-top:2px}
-.muff-buehne{position:relative;flex:1;min-height:190px}
+.muff-buehne{position:relative;flex:1;min-height:190px;touch-action:pan-y;cursor:grab;
+  -webkit-user-select:none;user-select:none}
+.muff-buehne.streichen{cursor:grabbing}
+.muff-buehne.streichen .muff-bild{filter:drop-shadow(0 0 22px rgba(255,222,150,.7))}
+.muff-geste{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 10px;
+  font-size:11.5px;line-height:1.35;color:#e8cd8a;letter-spacing:.02em;
+  border:1px dashed rgba(197,165,90,.45);border-radius:12px;background:rgba(18,11,5,.35)}
+.muff-zut.gesperrt{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
+.muff-zut-schloss{position:absolute;right:2px;top:1px;font-size:9px;opacity:.85}
 .muff-bild{position:absolute;left:63%;transform:translateX(-50%);bottom:22px;width:33%;max-width:330px;cursor:pointer;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55))}
 .muff-kontakt{position:absolute;left:63%;transform:translateX(-50%);bottom:18px;width:30%;height:22px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.78),rgba(0,0,0,0) 72%)}
 .muff-blase{position:absolute;left:56%;top:10px;transform:translateX(-50%) scale(.9);opacity:0;transition:opacity .22s ease,transform .22s ease;padding:8px 13px;font-size:12.5px;color:#3a2818;background:linear-gradient(160deg,#fffaf0,#f1e2c2);border:1px solid rgba(197,165,90,.85);border-radius:14px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.45);pointer-events:none}
@@ -3513,7 +3521,7 @@ body{
         <div class="muff-buehne">
           <div class="muff-blase" id="muffBlase"></div>
           <div class="muff-kontakt"></div>
-          <img class="muff-bild" id="muffBild" src="anim/muff-idle.webp" alt="Knuddelmuff" onclick="muffStreicheln()">
+          <img class="muff-bild" id="muffBild" src="anim/muff-idle.webp" alt="Knuddelmuff" draggable="false">
         </div>
         <div class="muff-anzeigen">
           <div class="muff-anzeige">
@@ -3528,7 +3536,7 @@ body{
         <div class="muff-futter" id="muffFutter"></div>
         <div class="muff-hinweis" id="muffHinweis"></div>
         <div class="muff-knoepfe">
-          <button class="muff-knopf gold" id="muffStreichelBtn" onclick="muffStreicheln()">Streicheln</button>
+          <div class="muff-geste" id="muffStreichelBtn">Streiche mit dem Finger über ihn.</div>
           <button class="muff-knopf leise" onclick="muffFuettern()">Futter geben</button>
         </div>
       </div>
@@ -10720,7 +10728,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v151';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v152';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -11076,18 +11084,23 @@ function muffFutterZeichnen(prof, m) {
   const box = document.getElementById('muffFutter');
   if (!box) return;
   const besitz = (prof && prof.cards) || {};
+  const heuteSchon = (m.fund === muffHeute());
   box.innerHTML = MUFF_ZUTATEN.map(function (id) {
     const z = getCardById(id);
     if (!z) return '';
     const n = besitz[id] || 0;
-    return '<button class="muff-zut' + (n > 0 ? '' : ' leer') + '" title="' + z.name + '" onclick="muffZutat(\'' + id + '\')">' +
+    const tot = heuteSchon || n <= 0;
+    const titel = heuteSchon ? 'Heute hat er schon etwas gefunden' : (n > 0 ? z.name : z.name + ' — fehlt dir noch');
+    return '<button class="muff-zut' + (n > 0 ? '' : ' leer') + (heuteSchon ? ' gesperrt' : '') +
+             '" title="' + titel + '"' + (tot ? ' disabled' : ' onclick="muffZutat(\'' + id + '\')"') + '>' +
              '<span>' + (z.icon || '✨') + '</span>' +
              (n > 0 ? '<span class="muff-zut-n">' + n + '</span>' : '') +
+             (heuteSchon ? '<span class="muff-zut-schloss">🔒</span>' : '') +
            '</button>';
   }).join('');
   const hin = document.getElementById('muffHinweis');
   if (hin) {
-    hin.textContent = (m.fund === todayStr())
+    hin.textContent = (m.fund === muffHeute())
       ? 'Heute hat er schon etwas gefunden. Morgen wieder.'
       : 'Gratisfutter sättigt immer — eine Zutat lässt ihn heute etwas finden.';
   }
@@ -11127,6 +11140,8 @@ function renderMuff() {
   const m = muffVon(prof);
   muffLabels(m);
   muffFutterZeichnen(prof, m);
+  muffGesteInit();
+  muffKnopfText();
 }
 
 
@@ -11296,7 +11311,58 @@ function muffAufwachen() {
 
 function muffKnopfText() {
   const b = document.getElementById('muffStreichelBtn');
-  if (b) b.textContent = muffSchlaeft ? 'Aufwecken' : 'Streicheln';
+  if (!b) return;
+  b.textContent = muffSchlaeft ? 'Er schläft — streiche sanft über ihn, um ihn zu wecken.'
+                               : 'Streiche mit dem Finger über ihn.';
+}
+
+// "Heute" in LOKALER Zeit (todayStr() rechnet in UTC und kippt erst um 1 Uhr nachts)
+function muffHeute() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+// Streicheln geht nur mit einer echten Handbewegung ueber ihn.
+// Gilt: mindestens 150 px Weg, davon ueberwiegend seitlich, in einer Beruehrung.
+const MUFF_GESTE_WEG = 150;
+var muffGeste = { aktiv: false, weg: 0, dx: 0, lx: 0, ly: 0, id: null, gemeckert: false };
+
+function muffGesteInit() {
+  const st = document.querySelector('#screen-muff .muff-buehne');
+  if (!st || st.dataset.geste === '1') return;
+  st.dataset.geste = '1';
+
+  function start(ev) {
+    if (!currentProfile) return;
+    muffGeste.aktiv = true; muffGeste.weg = 0; muffGeste.dx = 0;
+    muffGeste.lx = ev.clientX; muffGeste.ly = ev.clientY;
+    muffGeste.id = ev.pointerId; muffGeste.gemeckert = false;
+    st.classList.add('streichen');
+    if (st.setPointerCapture) { try { st.setPointerCapture(ev.pointerId); } catch (e) {} }
+  }
+  function move(ev) {
+    if (!muffGeste.aktiv || ev.pointerId !== muffGeste.id) return;
+    const sx = ev.clientX - muffGeste.lx, sy = ev.clientY - muffGeste.ly;
+    muffGeste.weg += Math.abs(sx) + Math.abs(sy);
+    muffGeste.dx += sx;
+    muffGeste.lx = ev.clientX; muffGeste.ly = ev.clientY;
+    if (ev.cancelable) ev.preventDefault();
+  }
+  function ende(abgebrochen) {
+    if (!muffGeste.aktiv) return;
+    muffGeste.aktiv = false;
+    st.classList.remove('streichen');
+    if (abgebrochen) return;
+    const seitlich = Math.abs(muffGeste.dx) >= muffGeste.weg * 0.55;
+    if (muffGeste.weg >= MUFF_GESTE_WEG && seitlich) { muffStreicheln(); }
+    else if (muffGeste.weg > 20) { muffSage('Er wartet auf eine richtige Streichelbewegung.', 1800); }
+  }
+
+  st.addEventListener('pointerdown', start);
+  st.addEventListener('pointermove', move);
+  st.addEventListener('pointerup', function () { ende(false); });
+  st.addEventListener('pointercancel', function () { ende(true); });
+  st.addEventListener('pointerleave', function (ev) { if (muffGeste.aktiv && ev.buttons === 0) ende(true); });
 }
 
 function muffStreicheln() {
@@ -11344,14 +11410,14 @@ function muffZutat(id) {
   if (vorrat <= 0) { muffSage('Diese Zutat fehlt dir noch.'); return; }
   const m = muffVon(prof);
   if (muffSchlaeft) muffAufwachen();
-  if (m.fund === todayStr()) { muffSage('Heute hat er schon etwas gefunden.'); return; }
+  if (m.fund === muffHeute()) { muffSage('Heute hat er schon etwas gefunden.'); return; }
 
   prof.cards[id] = vorrat - 1;
   if (prof.cards[id] <= 0) delete prof.cards[id];
   m.satt = 100;
   m.zufr = Math.min(100, m.zufr + 20);
   m.ts = Date.now();
-  m.fund = todayStr();
+  m.fund = muffHeute();
 
   const rarity = rollRarity(false);
   let pool = CARD_DB.filter(function (c) { return c.rarity === rarity && c.image; });
