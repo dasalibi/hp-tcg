@@ -10800,7 +10800,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v155';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v156';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -11085,7 +11085,8 @@ function muffFarbeAktiv() {
 function muffPfad(typ, farbe) {
   const stamm = { idle: 'muff-idle', freude: 'muff-freude',
                   erscheinen: 'muff-erscheinen', schlafen: 'muff-schlafen',
-                  mampfen: 'muff-mampfen' }[typ] || 'muff-idle';
+                  mampfen: 'muff-mampfen', schmusen: 'muff-schmusen',
+                  aufwachen: 'muff-aufwachen' }[typ] || 'muff-idle';
   const f = farbe || muffFarbeAktiv();
   return 'anim/' + stamm + (f && f !== 'creme' ? '-' + f : '') + '.webp';
 }
@@ -11377,7 +11378,7 @@ function muffEinschlafen() {
 
 function muffAufwachen() {
   muffSchlaeft = false;
-  muffBild(muffPfad('idle'), 1);
+  muffBild(muffPfad('aufwachen'), 4020);
   muffSage('Er blinzelt dich an.', 2000);
   muffKnopfText();
 }
@@ -11451,7 +11452,7 @@ function muffStreicheln() {
   m.ts = Date.now();
   save();
   muffLabels(m);
-  muffBild(muffPfad('freude'), 3600);
+  muffBild(muffPfad('schmusen'), 4020);
   const saetze = ['schnurr …', 'Er lehnt sich an deine Hand.', 'Seine Ohren zucken vor Freude.'];
   muffSage(saetze[Math.floor(Math.random() * saetze.length)], 2200);
 }

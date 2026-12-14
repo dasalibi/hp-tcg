@@ -2,7 +2,7 @@
    Magische Belohnungen – Service Worker
    Cached animierte Porträt-Videos für sofortige Wiedergabe
    ============================================================ */
-const CACHE_NAME = 'hp-tcg-v155';
+const CACHE_NAME = 'hp-tcg-v156';
 const BASE = '.';
 
 const PRECACHE_URLS = [
@@ -179,7 +179,15 @@ const PRECACHE_URLS = [
   `${BASE}/anim/muff-mampfen.webp`,
   `${BASE}/anim/muff-mampfen-tuerkis.webp`,
   `${BASE}/anim/muff-mampfen-rose.webp`,
-  `${BASE}/anim/muff-mampfen-gelb.webp`
+  `${BASE}/anim/muff-mampfen-gelb.webp`,
+  `${BASE}/anim/muff-schmusen.webp`,
+  `${BASE}/anim/muff-schmusen-gelb.webp`,
+  `${BASE}/anim/muff-schmusen-rose.webp`,
+  `${BASE}/anim/muff-schmusen-tuerkis.webp`,
+  `${BASE}/anim/muff-aufwachen.webp`,
+  `${BASE}/anim/muff-aufwachen-gelb.webp`,
+  `${BASE}/anim/muff-aufwachen-rose.webp`,
+  `${BASE}/anim/muff-aufwachen-tuerkis.webp`
 ];
 
 // Install: Pre-Cache alle wichtigen Dateien
