@@ -3470,6 +3470,11 @@ body{
 .muff-waehlen-box{width:100%;max-width:330px;padding:20px 18px;border-radius:18px;background:linear-gradient(180deg,#241708,#170f07);border:1px solid rgba(197,165,90,.55);box-shadow:0 18px 40px rgba(0,0,0,.6);text-align:center}
 .muff-waehlen-titel{font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#f0dca0}
 .muff-waehlen-hinweis{font-size:11px;color:rgba(243,234,217,.62);margin-top:5px;line-height:1.45}
+.muff-name-feld{width:100%;margin-top:14px;padding:11px 13px;border-radius:11px;box-sizing:border-box;
+  background:rgba(14,9,4,.85);border:1px solid rgba(197,165,90,.45);color:#f6eeda;
+  font-family:Georgia,'Times New Roman',serif;font-size:17px;text-align:center;outline:none}
+.muff-name-feld:focus{border-color:rgba(224,200,120,.85);box-shadow:0 0 14px rgba(224,200,120,.25)}
+.muff-name-knoepfe{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .muff-swatches{display:flex;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
 .muff-swatch{width:58px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:none;border:none;font-family:inherit;-webkit-tap-highlight-color:transparent}
 .muff-swatch i{display:block;width:44px;height:44px;border-radius:50%;border:2px solid rgba(197,165,90,.45);box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.45)}
@@ -3564,13 +3569,25 @@ body{
         <div class="muff-knoepfe">
           <div class="muff-geste" id="muffStreichelBtn">Streiche mit dem Finger über ihn.</div>
           <button class="muff-knopf leise" onclick="muffFuettern()">Futter geben</button>
+          <button class="muff-knopf leise" id="muffNameBtn" onclick="muffNameZeigen()" style="display:none">Ihm einen Namen geben</button>
         </div>
       </div>
       <div class="muff-waehlen" id="muffWaehlen">
         <div class="muff-waehlen-box">
-          <div class="muff-waehlen-titel">Wähle seine Farbe</div>
-          <div class="muff-waehlen-hinweis">Er entscheidet sich einmal — und bleibt dann so. Auch seine Karte bekommt diese Farbe.</div>
-          <div class="muff-swatches" id="muffSwatches"></div>
+          <div id="muffSchrittFarbe">
+            <div class="muff-waehlen-titel">Wähle seine Farbe</div>
+            <div class="muff-waehlen-hinweis">Er entscheidet sich einmal — und bleibt dann so. Auch seine Karte bekommt diese Farbe.</div>
+            <div class="muff-swatches" id="muffSwatches"></div>
+          </div>
+          <div id="muffSchrittName" style="display:none">
+            <div class="muff-waehlen-titel" id="muffNameTitel">Wie soll er heißen?</div>
+            <div class="muff-waehlen-hinweis" id="muffNameHinweis">Einmal gegeben, bleibt der Name für immer. Bis dahin darfst du es dir noch überlegen.</div>
+            <input class="muff-name-feld" id="muffNameFeld" maxlength="16" placeholder="Sein Name" autocomplete="off" spellcheck="false">
+            <div class="muff-name-knoepfe">
+              <button class="muff-knopf" onclick="muffNameFertig()">So soll er heißen</button>
+              <button class="muff-knopf leise" onclick="muffNameSpaeter()">Später</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -10800,7 +10817,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v156';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v157';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -11102,6 +11119,8 @@ function muffVon(prof) {
   const m = prof.muff;
   if (typeof m.satt !== 'number') m.satt = 100;
   if (typeof m.zufr !== 'number') m.zufr = 70;
+  if (typeof m.name !== 'string') m.name = '';
+  if (typeof m.nameFest !== 'boolean') m.nameFest = false;
   if (!m.ts) m.ts = Date.now();
   const h = (Date.now() - m.ts) / 3600000;
   if (h > 0.02) {
@@ -11216,6 +11235,7 @@ function renderMuff() {
   muffFutterZeichnen(prof, m);
   muffGesteInit();
   muffKnopfText();
+  muffKopfUpdate(m);
 }
 
 
@@ -11315,12 +11335,71 @@ function muffSwatchesZeichnen() {
   }).join('');
 }
 
+// Überschrift und Unterzeile tragen den Namen, sobald er vergeben ist.
+// Der Knopf "Ihm einen Namen geben" erscheint, solange kein Name feststeht.
+function muffKopfUpdate(m) {
+  const t = document.querySelector('.muff-titel');
+  const u = document.getElementById('muffUnter');
+  const hatName = !!(m && m.name);
+  if (t) t.textContent = hatName ? m.name : 'Der Knuddelmuff';
+  if (u) u.textContent = hatName ? 'Dein Gefährte · ' + m.name : 'Dein Gefährte';
+  const btn = document.getElementById('muffNameBtn');
+  if (btn) btn.style.display = (m && m.farbe && !m.nameFest) ? '' : 'none';
+}
+
 function muffWahlZeigen() {
   const img = document.getElementById('muffBild');
   if (img) img.src = muffPfad('idle', 'creme');
   muffSwatchesZeichnen();
+  const sf = document.getElementById('muffSchrittFarbe');
+  const sn = document.getElementById('muffSchrittName');
+  if (sf) sf.style.display = '';
+  if (sn) sn.style.display = 'none';
   const box = document.getElementById('muffWaehlen');
   if (box) box.classList.add('an');
+}
+
+// Namensschritt zeigen (nach der Farbwahl oder zum Nachholen)
+function muffNameZeigen() {
+  const box = document.getElementById('muffWaehlen');
+  if (!box) return;
+  const sf = document.getElementById('muffSchrittFarbe');
+  const sn = document.getElementById('muffSchrittName');
+  if (sf) sf.style.display = 'none';
+  if (sn) sn.style.display = '';
+  const feld = document.getElementById('muffNameFeld');
+  if (feld) feld.value = '';
+  box.classList.add('an');
+  setTimeout(function () {
+    const el = document.getElementById('muffNameFeld');
+    if (el && typeof el.focus === 'function') { try { el.focus(); } catch (e) {} }
+  }, 150);
+}
+
+// Name endgültig setzen - danach nie wieder änderbar
+function muffNameFertig() {
+  if (!currentProfile) return;
+  const prof = getProfile(currentProfile);
+  if (!muffHat(prof)) return;
+  const m = muffVon(prof);
+  const feld = document.getElementById('muffNameFeld');
+  const name = ((feld && feld.value) || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+  if (!name) { muffNameSpaeter(); return; }        // leeres Feld = wie "Später"
+  m.name = name;
+  m.nameFest = true;
+  save();
+  const box = document.getElementById('muffWaehlen');
+  if (box) box.classList.remove('an');
+  muffKopfUpdate(m);
+  muffSage('Er schnurrt: „' + name + '“ — der Name gefällt ihm.', 2800);
+  muffBild(muffPfad('freude'), 3600);
+}
+
+function muffNameSpaeter() {
+  const box = document.getElementById('muffWaehlen');
+  if (box) box.classList.remove('an');
+  const prof = currentProfile ? getProfile(currentProfile) : null;
+  if (prof) muffKopfUpdate(muffVon(prof));
 }
 
 // Einmalige Wahl: danach ist die Farbe gesetzt (auch die Karte wechselt mit)
@@ -11331,12 +11410,12 @@ function muffFarbeWaehlen(id) {
   if (m.farbe) return;
   m.farbe = id;
   save();
-  const box = document.getElementById('muffWaehlen');
-  if (box) box.classList.remove('an');
   const img = document.getElementById('muffBild');
   if (img) img.src = muffPfad('idle', id);
-  muffSage('So siehst du mich am liebsten.', 2800);
   muffSwatchesZeichnen();
+  // Direkt weiter zum Namen - beim Erhalt gehört beides zusammen
+  muffNameZeigen();
+  muffSage('So siehst du mich am liebsten.', 2800);
 }
 
 function startMuff() {
