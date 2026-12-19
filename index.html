@@ -5207,7 +5207,7 @@ const ACH_CATS = ['Sammlung', 'Fleiß', 'Ausdauer', 'Packs', 'Tauschen', 'Tränk
 // ---- Hilfszähler für die Orden ----
 // Zutaten-Karten (hp-zut-*) sind KEINE Sammelkarten – sie zaehlen nicht in Sammlung/Zaehlern
 function istZutatId(id) { const c = getCardById(id); return !!(c && c.zutat); }
-function uniqueCards(p) { return Object.keys(p.cards || {}).filter(id => !istZutatId(id)).length; }
+function uniqueCards(p) { return sammelBesessen(p); }   // gleiche Menge wie Sammlung/Startseite/Album
 // Der Orden „Der Zauberermeister" hat ein FESTES Ziel von 175 Karten (Stand der Editionen).
 // Kommen später Karten dazu, bleibt dieser Orden bewusst stehen – dafür gibt es dann einen neuen Orden.
 function taskCount(p) { return (p.tasks || []).length; }
@@ -5228,16 +5228,25 @@ function completedStoryBands(p) {
 }
 // Gesamtzahl der Strandparty-Karten (für den "alle Strandpartykarten"-Orden)
 function allFunnyCount() { return Object.keys(FUNNY_CARDS).length; }
-// Gesamtzahl ALLER einzigartigen Karten (Basis + Strandparty + Halloween + Belohnungen) – Startseiten-Ringe
-function allCardsCount() {
+// EINE Quelle für "Sammelkarten": Basis + Strandparty + Halloween + Weihnacht + Belohnungen.
+// Startseite, Sammlung, Album und Ringe zaehlen ALLE gegen diese Menge.
+function sammelIds() {
   const ids = new Set();
   CARD_DB.forEach(c => { if (!c.zutat) ids.add(c.id); });   // Zutaten sind keine Sammelkarten
   Object.values(FUNNY_CARDS).forEach(c => ids.add(c.id));
   Object.values(HALLOWEEN_CARDS).forEach(c => ids.add(c.id));
   Object.values(XMAS_CARDS).forEach(c => ids.add(c.id));
   Object.values(REWARD_CARDS).forEach(c => ids.add(c.id));
-  return ids.size;
+  return ids;
 }
+function sammelBesessen(p) {
+  const owned = p.cards || {};
+  let n = 0;
+  sammelIds().forEach(id => { if (owned[id] > 0) n++; });
+  return n;
+}
+// Gesamtzahl ALLER einzigartigen Karten (Basis + Strandparty + Halloween + Belohnungen) – Startseiten-Ringe
+function allCardsCount() { return sammelIds().size; }
 // ---- Teil-2-Reihen (untere Albumseiten): Freischaltung ueber die Band-Belohnung ----
 function bandRewardOwned(band, prof) {
   if (!band || !band.reward) return true;
@@ -7284,13 +7293,13 @@ function jahrDaten(prof, jahr) {
 
   // Karten (ohne Zutaten)
   const cards = prof.cards || {};
-  let kartenGesamt = 0, kartenVerschieden = 0, zutaten = 0;
+  let kartenGesamt = 0, zutaten = 0;
   Object.keys(cards).forEach(id => {
     const c = getCardById(id) || {};
     if (c.zutat || istZutatId(id)) { zutaten += cards[id] || 0; return; }
     kartenGesamt += cards[id] || 0;
-    kartenVerschieden++;
   });
+  const kartenVerschieden = sammelBesessen(prof);   // gleiche Menge wie Sammlung/Startseite/Album
 
   // Runen, Wörter, Rahmen, Tränke, Packs
   const runen = prof.runen || {};
@@ -7438,7 +7447,7 @@ function renderDashboard() {
   const zutSet = Object.keys(prof.cards || {}).filter(istZutatId);
   const cardCount = Object.keys(prof.cards || {}).filter(id => zutSet.indexOf(id) < 0)
     .reduce((a, id) => a + prof.cards[id], 0);
-  const uniqueCount = Object.keys(prof.cards || {}).filter(id => zutSet.indexOf(id) < 0).length;
+  const uniqueCount = sammelBesessen(prof);
   const packCount = prof.packs || 0;
   const bonusCount = prof.bonusPacks || 0;
   const totalPacks = packCount + bonusCount;
@@ -8233,7 +8242,7 @@ function renderCollection(filter) {
   if (!currentProfile) return;
   const prof = getProfile(currentProfile);
   const owned = prof.cards || {};
-  const totalUnique = Object.keys(owned).filter(id => !(getCardById(id) || {}).zutat).length;
+  const totalUnique = sammelBesessen(prof);
   const totalCards = allCardsCount();
   
   document.getElementById('collectionCount').textContent = `${totalUnique}/${totalCards}`;
@@ -8277,11 +8286,12 @@ function renderCollection(filter) {
         cards.push({ ...xc, count: owned[xc.id] });
       }
     });
-    // Knuddelmuff: zählt in der Gesamtzahl mit, also in der Sammlung zeigen, sobald erspielt
-    const sonderKarteColl = REWARD_CARDS[11];
-    if (sonderKarteColl && owned[sonderKarteColl.id]) {
-      cards.push({ ...sonderKarteColl, count: owned[sonderKarteColl.id] });
-    }
+    // Belohnungskarten (Band-Belohnungen, Knuddelmuff …) zählen mit – also auch zeigen, sobald im Besitz
+    Object.values(REWARD_CARDS).forEach(rc => {
+      if (rc && owned[rc.id]) {
+        cards.push({ ...rc, count: owned[rc.id] });
+      }
+    });
   }
 
   if (filter) currentFilter = filter;
@@ -8419,11 +8429,10 @@ function renderAlbum() {
   const prof = getProfile(currentProfile);
   const owned = prof.cards || {};
 
-  // Gesamtfortschritt: wie viele Album-Karten (ohne Belohnungen) besessen
-  let ownedTotal = 0, cardsTotal = 0;
-  ALBUM_BANDS.forEach(b => {
-    bandCardsAll(b).forEach(id => { cardsTotal++; if (owned[id] > 0) ownedTotal++; });
-  });
+  // Gesamtfortschritt: gleiche Sammelmenge wie Startseite und Sammlung
+  const _sammel = sammelIds();
+  const ownedTotal = sammelBesessen(prof);
+  const cardsTotal = _sammel.size;
   document.getElementById('albumCount').textContent = `${ownedTotal}/${cardsTotal}`;
 
   // Toggle-Zustände setzen
@@ -10833,7 +10842,7 @@ init();
 
 // ===================== APP-VERSION & UPDATES =====================
 const APP_VERSION = '2.7';        // bei jedem Deploy erhöhen
-const APP_BUILD = 'v160';          // muss mit CACHE_NAME in sw.js übereinstimmen
+const APP_BUILD = 'v161';          // muss mit CACHE_NAME in sw.js übereinstimmen
 const APP_DATE = '21.09.2026';
 
 // Versions-Anzeige auf der Startseite (zeigt, welcher Stand geladen ist).
@@ -12111,7 +12120,7 @@ function renderRunenkammer() {
 
   // 1) Vorrat: 12 Steine mit Zaehler
   var html = '<div class="rn-zaehler">Gefasste Karten: ' + rahmenAnzahl(prof)
-           + ' / ' + rahmenGesamt() + '</div>'
+           + ' / ' + rahmenGesamt() + ' (rahmenfähige)</div>'
            + '<div class="rn-runen">';
   for (var i = 0; i < RUNEN_IDS.length; i++) {
     var id = RUNEN_IDS[i], n = runeAnzahl(prof, id);
